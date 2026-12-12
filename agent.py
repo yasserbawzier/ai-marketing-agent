@@ -6,8 +6,6 @@ import json
 import html
 import base64
 import random
-import tempfile
-import subprocess
 from datetime import datetime, timezone
 import requests
 from PIL import Image
@@ -56,24 +54,48 @@ HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 }
 
-# استعلامات لمكتبة إعلانات ميتا (MetaAdsCollector) لسحب إعلانات تطبيقات حقيقية
-META_AD_SEARCHES = [
-    ("تطبيق محاسبة", "SA"),
-    ("تطبيق فواتير", "SA"),
-    ("تطبيق مالي", "AE"),
-    ("تطبيق حسابات", "EG"),
-    ("fintech app", "US"),
-    ("bookkeeping app", "US"),
-    ("accounting app", "GB"),
-]
-
-# استعلامات احتياطية صارمة من Dribbble و Behance فقط (بدون Pinterest نهائياً!)
-DESIGN_PORTFOLIO_QUERIES = [
-    "site:behance.net fintech app social media campaign poster",
-    "site:behance.net mobile banking app advertising banner graphic",
-    "site:dribbble.com fintech app marketing poster graphic design",
-    "site:behance.net saas app promotional social media post design",
-    "site:dribbble.com digital wallet app promotional banner",
+# 8 مدارس تصميم عالمية تتبدل تلقائياً كل مرة لإبداع متجدد لا يتكرر
+ART_DIRECTIONS = [
+    {
+        "id": "apple_bento_dark",
+        "name": "شبكة Bento Grid داكنة بمستوى Apple",
+        "brief": "خلفية كحلي ملكي داكن جداً (#04172d إلى #082d54) مع شبكة Bento Grid هندسية منظمة من 3-4 بطاقات زجاجية بمقاسات متفاوتة (بطاقة كبيرة للميزة الرئيسية بأيقونة Phosphor Duotone ضخمة + بطاقتين فرعيتين للفوائد + بطاقة للعرض المجاني 30 يوماً) وتوهج أزرق سماوي وزمردي ناعم.",
+    },
+    {
+        "id": "luxury_ivory_editorial",
+        "name": "تصميم فاتح كريمي فاخر بمستوى البنوك العالمية",
+        "brief": "خلفية فاتحة راقية جداً (أبيض كريمي #f8fafc إلى #eef2f6) مع خطوط هندسية كحلية خفيفة وتايبوغرافي كحلي داكن ضخم (#062343) وبطاقات بيضاء نقية بظلال ناعمة فخمة وإطارات ملونة ذكية (أخضر زمردي #059669 وأحمر قرمزي #dc2626) تبرز شعار الدرع بقوة.",
+    },
+    {
+        "id": "before_after_power",
+        "name": "مقارنة بصرية جريئة (قبل ❌ مقابل بعد ✅)",
+        "brief": "تصميم مقسوم بصرياً بذكاء: بطاقة حمراء داكنة أنيقة توضح معاناة التاجر بالدفتر الورقي القديم ❌، تقابلها بطاقة خضراء زمردية مضيئة ومرتفعة قليلاً توضح الحل الاحترافي مع أمان الديون ✅، مع خطوط ربط SVG أنيقة وعنوان رئيسي جريء في الأعلى.",
+    },
+    {
+        "id": "whatsapp_spotlight",
+        "name": "إشعار واتساب تفاعلي مرسوم بالجرافيك الفائق",
+        "brief": "خلفية كحلي عميق مع توهج أخضر زمردي (#10b981)، يتوسطها تصميم جرافيكي فخم لبطاقة رسالة/إشعار واتساب رسمية (مرسومة بالـ HTML/CSS وأيقونة واتساب الرسمية) تعرض مثالاً واقعياً للفائدة (مثل إشعار فاتورة أو سند قبض معتمد أو كشف حساب) محاطة بشارات فوائد طائرة.",
+    },
+    {
+        "id": "big_stat_hero",
+        "name": "رقم وإحصائية ضخمة تخطف العين (Typography Hero)",
+        "brief": "تصميم جريء يضع رقماً أو كلمة ضخمة جداً بتدرج لوني لامع (مثل: '0 أخطاء' أو 'ثانيتين' أو '30 يوماً' أو 'ضغطة زر') كعنصر بصري عملاق في قلب البوستر، محاطاً بأقواس SVG هندسية مضيئة وبطاقات فوائد منظمة بالأسفل.",
+    },
+    {
+        "id": "diagonal_corporate_split",
+        "name": "تقسيم قطري ديناميكي فخم لشركات الفنتك",
+        "brief": "خلفية مقسومة بزاوية هندسية ناعمة بين الكحلي الداكن (#062343) والأبيض النظيف أو الفضي الفاتح، مع شعار الدرع بارز في نقطة الالتقاء وبطاقات فوائد عائمة بظلال عميقة وأيقونات Phosphor Duotone كبيرة.",
+    },
+    {
+        "id": "glass_shield_vault",
+        "name": "درع الأمان الزجاجي المتوهج (Glassmorphism)",
+        "brief": "خلفية داكنة فخمة مع شبكة نقاط دقيقة وهالة إضاءة خلفية مركزية، يتوسطها لوح زجاجي كبير فخم يعرض أيقونة كبيرة معبّرة عن الميزة + شرح واضح للفوائد بترتيب هرمي أنيق وخطوط إضاءة SVG رفيعة.",
+    },
+    {
+        "id": "steps_flow_123",
+        "name": "تصميم انسيابي 1-2-3 يوضح السهولة الفائقة",
+        "brief": "خلفية نظيفة عصرية (فاتحة رمادي-أبيض أو كحلي متدرج) تعرض مساراً بصرياً مرتباً من 3 خطوات مرقمة (01 - 02 - 03) مرتبطة بخطوط وسهام SVG أنيقة توضح كيف تسهل الميزة حياة التاجر في ثوانٍ.",
+    },
 ]
 
 DEFAULT_FEATURES = [
@@ -135,9 +157,9 @@ def load_features():
     return feats if feats else DEFAULT_FEATURES
 
 
-def pick_next_feature():
+def pick_next_feature_and_style():
     features = load_features()
-    state = load_json(STATE_FILE, {"used_feature_names": [], "cycle": 1})
+    state = load_json(STATE_FILE, {"used_feature_names": [], "cycle": 1, "style_idx": 0})
     used_names = state.get("used_feature_names", [])
 
     remaining = [f for f in features if f["name"] not in used_names]
@@ -146,41 +168,28 @@ def pick_next_feature():
         state["cycle"] = state.get("cycle", 1) + 1
         remaining = features
 
-    chosen = remaining[0]
-    used_names.append(chosen["name"])
+    chosen_feature = remaining[0]
+    used_names.append(chosen_feature["name"])
+
+    style_idx = state.get("style_idx", 0) % len(ART_DIRECTIONS)
+    chosen_style = ART_DIRECTIONS[style_idx]
+
     state["used_feature_names"] = used_names
     state["used_features"] = list(range(1, len(used_names) + 1))
     state["total_features"] = len(features)
+    state["style_idx"] = (style_idx + 1) % len(ART_DIRECTIONS)
     save_json(STATE_FILE, state)
-    return chosen, len(used_names), len(features)
+    return chosen_feature, chosen_style, len(used_names), len(features)
 
 
 def image_to_data_uri(path):
     if not path or not os.path.exists(path):
         return ""
     img = Image.open(path).convert("RGBA")
-    img.thumbnail((600, 600))
+    img.thumbnail((800, 800))
     buf = io.BytesIO()
     img.save(buf, format="PNG", optimize=True)
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("utf-8")
-
-
-def download_valid_image(url):
-    try:
-        r = requests.get(url, headers=HEADERS, timeout=15)
-        if r.status_code != 200 or len(r.content) < 18000:
-            return None
-        img = Image.open(io.BytesIO(r.content))
-        if img.width < 450 or img.height < 350:
-            return None
-        if img.mode != "RGB":
-            img = img.convert("RGB")
-        img.thumbnail((1280, 1280))
-        out = io.BytesIO()
-        img.save(out, format="JPEG", quality=88)
-        return out.getvalue()
-    except Exception:
-        return None
 
 
 def call_gemini(contents, expect_json=False):
@@ -224,139 +233,20 @@ def clean_html_output(raw_text):
     return clean
 
 
-def inspect_app_ad_inspiration(img_bytes):
-    """فلتر صارم 100%: يرفض أي فساتين أو ملابس أو كرتون أو فواتير ورقية أو صور أشخاص — يقبل فقط بوسترات إعلانات تطبيقات/فنتك!"""
-    check_prompt = """
-Inspect this image EXTREMELY STRICTLY. Return JSON:
-{
-  "valid": true or false,
-  "mood": "light" or "dark",
-  "style_dna": "detailed description of visual layout, typography hierarchy, graphic shapes, colors, cards, icons, and creative composition",
-  "reason": "short reason"
-}
-
-Return valid=true ONLY IF ALL of the following are true:
-1. It is unmistakably a professional **mobile app / fintech / SaaS / digital service advertisement poster or social media ad graphic**.
-2. It has intentional graphic design composition (headline/typography, visual cards, icons, or modern corporate ad layout).
-3. It has NO dresses/fashion/clothing, NO cartoons/animals, NO food, NO blank paper invoice forms, NO spreadsheets, and NO large photos of real people/faces.
-
-If there is ANY doubt, return valid=false.
-"""
-    try:
-        res = parse_json_safely(
-            call_gemini([types.Part.from_bytes(data=img_bytes, mime_type="image/jpeg"), check_prompt], expect_json=True)
-        )
-        ok = bool(res.get("valid", False))
-        print(f"Strict App-Ad Filter -> valid={ok} | {res.get('reason', '')}")
-        return ok, res
-    except Exception as e:
-        print(f"Filter error: {e}")
-        return False, {}
-
-
-def extract_urls_recursive(obj, found):
-    if isinstance(obj, dict):
-        for k, v in obj.items():
-            if isinstance(v, str) and v.startswith("http"):
-                kl = k.lower()
-                if any(w in kl for w in ("image", "picture", "thumb", "media", "url")) and (
-                    "scontent" in v or "fbcdn" in v or v.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))
-                ):
-                    found.append(v)
-            else:
-                extract_urls_recursive(v, found)
-    elif isinstance(obj, list):
-        for item in obj:
-            extract_urls_recursive(item, found)
-
-
-def fetch_from_meta_ads_library(seen_urls):
-    """المصدر 1: سحب إعلانات تطبيقات حقيقية من مكتبة إعلانات ميتا عبر مستودع promisingcoder/MetaAdsCollector"""
-    searches = META_AD_SEARCHES.copy()
-    random.shuffle(searches)
-    for query, country in searches[:2]:
-        try:
-            print(f"[MetaAdsCollector] Searching Meta Ad Library: '{query}' ({country})")
-            with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as tf:
-                out_json = tf.name
-            cmd = ["meta-ads-collector", "-q", query, "-c", country, "-n", "12", "-o", out_json]
-            subprocess.run(cmd, timeout=45, check=False, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-            if os.path.exists(out_json) and os.path.getsize(out_json) > 10:
-                with open(out_json, "r", encoding="utf-8") as f:
-                    ads_data = json.load(f)
-                urls = []
-                extract_urls_recursive(ads_data, urls)
-                urls = list(dict.fromkeys(urls))
-                random.shuffle(urls)
-                for u in urls[:12]:
-                    if u in seen_urls:
-                        continue
-                    img_bytes = download_valid_image(u)
-                    if not img_bytes:
-                        continue
-                    ok, info = inspect_app_ad_inspiration(img_bytes)
-                    if ok:
-                        return (
-                            {"image": u, "url": f"https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country={country}&q={query}", "title": f"Meta Ad: {query}"},
-                            img_bytes,
-                            f"Meta Ad Library ({query})",
-                            info,
-                        )
-        except Exception as e:
-            print(f"[MetaAdsCollector] skipped due to: {e}")
-    return None, None, "", {}
-
-
-def fetch_from_design_portfolios(seen_urls):
-    """المصدر 2: Behance و Dribbble فقط (بدون Pinterest وبفلتر صارم بدون أي fallback عشوائي!)"""
-    queries = DESIGN_PORTFOLIO_QUERIES.copy()
-    random.shuffle(queries)
-    ddgs = DDGS(timeout=15)
-    checked = 0
-
-    for kw in queries:
-        try:
-            print(f"[Portfolio Search] {kw}")
-            results = ddgs.images(query=kw, max_results=20)
-            random.shuffle(results)
-            for item in results:
-                img_url = item.get("image")
-                if not img_url or img_url in seen_urls or "pinterest" in img_url.lower():
-                    continue
-                img_bytes = download_valid_image(img_url)
-                if not img_bytes:
-                    continue
-                checked += 1
-                ok, info = inspect_app_ad_inspiration(img_bytes)
-                if ok:
-                    return item, img_bytes, kw, info
-                if checked >= 18:
-                    return None, None, "", {}
-        except Exception as e:
-            print(f"Portfolio search error: {e}")
-    return None, None, "", {}
-
-
-def find_verified_app_ad(seen_urls):
-    # نحاول أولاً مكتبة إعلانات ميتا الحقيقية (MetaAdsCollector)
-    res = fetch_from_meta_ads_library(seen_urls)
-    if res[1] is not None:
-        return res
-    # ثم Behance/Dribbble بفلتر صارم 100%
-    return fetch_from_design_portfolios(seen_urls)
-
-
 def wrap_in_agency_shell(w, h, inner_html, logo_uri):
     html_body = re.sub(r"(\{\{|\{)?__?LOGO__?(\}\}|\})?", lambda _: logo_uri, inner_html)
     shell = """<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
 <style>
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
   html, body {
     width: __W__px;
     height: __H__px;
@@ -364,24 +254,27 @@ def wrap_in_agency_shell(w, h, inner_html, logo_uri):
     padding: 0;
     overflow: hidden;
     position: relative;
-    font-family: 'Cairo', sans-serif;
+    font-family: 'IBM Plex Sans Arabic', sans-serif;
     direction: rtl;
   }
+  h1, h2, h3, .font-display {
+    font-family: 'Alexandria', sans-serif !important;
+  }
   .noise-overlay {
-    position: absolute; inset: 0; pointer-events: none; z-index: 50; opacity: 0.04;
+    position: absolute; inset: 0; pointer-events: none; z-index: 50; opacity: 0.038;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
   .glass-dark {
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.075);
     border: 1px solid rgba(255, 255, 255, 0.16);
-    backdrop-filter: blur(16px);
-    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.28);
   }
   .glass-light {
-    background: rgba(255, 255, 255, 0.88);
-    border: 1px solid rgba(6, 35, 67, 0.12);
-    backdrop-filter: blur(16px);
-    box-shadow: 0 20px 45px rgba(6, 35, 67, 0.09);
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(6, 35, 67, 0.10);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 20px 45px rgba(6, 35, 67, 0.08);
   }
 </style>
 </head>
@@ -398,47 +291,54 @@ def wrap_in_agency_shell(w, h, inner_html, logo_uri):
     return shell.replace("__W__", str(w)).replace("__H__", str(h)).replace("__INNER__", html_body)
 
 
-def generate_graphic_ad_html(fmt, w, h, insp_bytes, insp_info, meta, feature):
-    benefits_text = " | ".join(meta.get("user_benefits", []))
+def generate_graphic_ad_html(fmt, w, h, style, meta, feature):
+    benefits_text = "\n".join(f"- {b}" for b in meta.get("user_benefits", []))
     fmt_rules = {
-        "instagram": "مقاس عمودي 1080×1350 (بوست إنستقرام): تصميم جرافيك وتايبوغرافي فخم ومتوازن مع مساحات تنفس مريحة (p-12).",
-        "facebook": "مقاس أفقي 1200×630 (منشور فيسبوك): توزيع أفقي ذكي بعمودين — العنوان والشعار والموقع والرقم في جهة، وبطاقات الفوائد والرسوم الجرافيكية في الجهة الأخرى (p-9).",
-        "whatsapp": "مقاس طولي 1080×1920 (حالة واتساب): تصميم ستوري إعلاني فخم كامل الشاشة بخطوط كبيرة واضحة جداً على الجوال (p-14).",
+        "instagram": "مقاس عمودي 1080×1350 (بوست إنستقرام): توزيع فاخر ومتوازن بهوامش p-12، عنوان ضخم بخط Alexandria (text-5xl أو text-6xl)، قلب بصري إبداعي كبير في الوسط، وشريط أسفل أنيق يجمع debtaman.com والواتساب 736664065.",
+        "facebook": "مقاس أفقي 1200×630 (منشور فيسبوك): توزيع أفقي بعمودين متوازنين بهوامش p-9 — عمود للشعار والعنوان والموقع والرقم، وعمود للعناصر البصرية الإبداعية والفوائد بدون أي تزاحم أو قص.",
+        "whatsapp": "مقاس طولي 1080×1920 (حالة واتساب): تصميم ستوري إعلاني فاخر كامل الشاشة بهوامش p-14 وخطوط عريضة جداً ومقروءة بسهولة على شاشة الجوال.",
     }[fmt]
 
     design_prompt = f"""
-أنت مخرج فني ومصمم جرافيك إعلاني من الطراز العالمي (بمستوى حملات تمارا، STC Pay، Apple، و Stripe).
-انظر جيداً إلى **إعلان الإلهام المرفق** (تحليل أسلوبه: {insp_info.get('style_dna', '')} | مزاجه: {insp_info.get('mood', 'dark')}).
+أنت مخرج فني (Senior Art Director) ومصمم جرافيك عالمي تصمم حملات إعلانية فائقة الجودة (بمستوى Apple و Tamara و STC Pay و Stripe) باستخدام **Tailwind CSS** و **SVG**.
 
-مهمتك: تصميم **بوستر جرافيك إعلاني احترافي ومبدع بالكامل بـ Tailwind CSS** لتطبيق **(أمان الديون)** مستوحى من روح وتكوين إعلان الإلهام، **ولكن بدون أي صور شاشات جوال (No UI Screenshots) وبدون أي صور أشخاص أو وجوه أو أيدي أو أرواح نهائياً!**
+المدرسة الإبداعية المطلوبة اليوم (التزم بها بدقة وابتكر داخلها!):
+- اسم الأسلوب: {style['name']}
+- التوجيه الفني: {style['brief']}
 
-العناصر التي يجب أن يتضمنها البوستر بوضوح وفخامة:
-1. **الشعار الحقيقي:** `<img src="__LOGO__" class="..." />` بجانب اسم **أمان الديون** (دقة وأمان في متابعة حساباتكم).
-2. **العنوان الرئيسي الجريء (Headline):** {meta.get('headline')}
-3. **شرح الميزة والفائدة العملية للتاجر:** {meta.get('subheadline')}
-4. **ماذا سيستفيد المستخدم (بطاقات جرافيك إبداعية / Bento Grid / مقارنة قبل وبعد / إحصائية بصرية مرسومة بالـ CSS و SVG):**
-   {benefits_text}
-5. **العرض والدعوة للتحميل:** جرّبه مجاناً لمدة 30 يوماً
-6. **الموقع الإلكتروني ورقم التواصل (إلزامي وواضح جداً):**
-   - الموقع: `debtaman.com`
-   - واتساب والتواصل: `736664065`
+محتوى الإعلان لتطبيق **(أمان الديون)**:
+- الشعار: `<img src="__LOGO__" class="..." />` مع اسم **أمان الديون** (دقة وأمان في متابعة حساباتكم)
+- العنوان الرئيسي (استخدم كلاس `font-display` ليظهر بخط Alexandria الإعلاني الفخم!): {meta.get('headline')}
+- شرح الميزة وفائدتها: {meta.get('subheadline')}
+- الرقم / الكلمة البصرية البارزة: {meta.get('hero_highlight', '30 يوماً مجاناً')}
+- فوائد ملموسة سيستفيد منها التاجر:
+{benefits_text}
+- شريط التواصل والعرض (إلزامي وواضح جداً وأنيق في الأسفل):
+  * العرض: **جرّبه مجاناً 30 يوماً**
+  * الموقع: **`debtaman.com`**
+  * واتساب والتواصل: **`736664065`** (بجانب أيقونة واتساب الرسمية `https://cdn.simpleicons.org/whatsapp/25D366`)
 
-المقاس المطلوب الآن: **{w}×{h} بيكسل**
+المقاس المطلوب: **{w}×{h} بيكسل**
 {fmt_rules}
 
-قواعد الإبداع البصري (اجعل التصميم يبهر العين كأنه مصمّم في وكالة عالمية!):
-- استلهم التكوين والتوزيع والجرأة البصرية من إعلان الإلهام (مثلاً: شبكة Bento Grid عصرية، بطاقات مائلة بتداخل ثلاثي الأبعاد، مقارنة بصرية ذكية "قبل ❌ / بعد ✅"، رقم ضخم في الوسط، أو رسمة جرافيك SVG أنيقة لفاتورة رقمية أو إشعار واتساب أو درع حماية متوهج!).
-- استخدم هوية أمان الديون بذكاء (تدرجات الكحلي الفخم `#062343`، الفضي، الأبيض/الكريمي الراقي، الأخضر الزمردي `#10b981`، الأحمر القرمزي `#dc2626`) مع حركات SVG فنية في الخلفية (أقواس منحنية مضيئة، خطوط هندسية دقيقة، نجوم/شرر ناعمة، دوائر توهج).
-- استخدم أيقونات **Lucide** الاحترافية (`<i data-lucide="shield-check" class="w-8 h-8"></i>`، `file-check-2`, `bell-ring`, `cloud-check`, `calculator`, `check-circle-2`, `zap`, `lock`, `phone`, `globe`) وأيقونة **واتساب الرسمية** (`https://cdn.simpleicons.org/whatsapp/25D366`) بجانب الرقم `736664065`!
-- **ممنوع** ذكر Google Play أو App Store، وممنوع أي صور خارجية غير `simpleicons`، وممنوع تماماً خروج أي عنصر عن أبعاد {w}×{h}.
-- اكتب **كود HTML فقط** يبدأ بـ `<div class="w-full h-full relative overflow-hidden ...">` وينتهي بـ `</div>` بدون `<html>` أو `<body>` وبدون أي شرح.
+أدوات ومكتبات GitHub المفتوحة الجاهزة لك داخل الصفحة (استغلها لإبداع بصري استثنائي!):
+1. **أيقونات Phosphor Duotone الفخمة (ثنائية اللون):** استخدمها بكثرة بحجم كبير داخل البطاقات هكذا:
+   `<i class="ph-duotone ph-shield-check text-5xl text-emerald-400"></i>`
+   (أمثلة مضمونة: `ph-receipt`, `ph-whatsapp-logo`, `ph-cloud-check`, `ph-bell-ringing`, `ph-file-pdf`, `ph-users-three`, `ph-check-circle`, `ph-x-circle`, `ph-lightning`, `ph-lock-key`, `ph-chart-line-up`, `ph-calculator`).
+2. **أيقونات Lucide الحادة:** `<i data-lucide="globe" class="w-6 h-6"></i>`.
+3. **أيقونة واتساب الرسمية من Simple Icons:** `<img src="https://cdn.simpleicons.org/whatsapp/25D366" class="w-6 h-6" />`.
+4. **رسوم SVG زخرفية احترافية في الخلفية:** أضف أقواس هندسية رفيعة، دوائر توهج ناعمة، نجوم/شرر فنية، أو شبكة خطوط دقيقة ترفع فخامة التصميم.
+5. **الخطوط:** العناوين الضخمة والأرقام البارزة تأخذ كلاس `font-display font-black` (خط Alexandria)، والنصوص الفرعية تبقى بخط IBM Plex Sans Arabic النقي.
+
+قواعد صارمة لا تُكسر:
+- **ممنوع** أي صور شاشات تطبيق، و**ممنوع** أي صور أشخاص أو وجوه أو أيدي أو كائنات حية أو أرواح، و**ممنوع** ذكر Google Play أو App Store.
+- التزم بألوان هوية أمان الديون بانسجام فاخر: كحلي داكن `#062343`، فضي، أبيض/كريمي نظيف، أخضر زمردي `#10b981`، أحمر قرمزي `#dc2626`.
+- تأكد أن جميع العناصر والبطاقات والنصوص تبقى 100% داخل حدود {w}×{h} بدون أي قص أو تداخل نصي!
+- اكتب **كود HTML فقط** يبدأ بـ `<div class="w-full h-full relative overflow-hidden ...">` وينتهي بـ `</div>` بدون `<html>` أو `<body>` وبدون أي كلام إضافي.
 """
-    contents = [design_prompt]
-    if insp_bytes:
-        contents.insert(0, types.Part.from_bytes(data=insp_bytes, mime_type="image/jpeg"))
-    raw = call_gemini(contents, expect_json=False)
+    raw = call_gemini([design_prompt], expect_json=False)
     cleaned = clean_html_output(raw)
-    print(f"[{fmt}] Graphic HTML generated ({len(cleaned)} chars)")
+    print(f"[{fmt}] Autonomous Ultra-HD HTML generated ({len(cleaned)} chars)")
     return cleaned
 
 
@@ -446,19 +346,20 @@ def fallback_graphic_html(fmt, meta):
     title = html.escape(meta.get("headline", "أدر دفتر ديونك بأمان واحترافية"))
     sub = html.escape(meta.get("subheadline", "حلول ذكية للتجار وأصحاب المحلات لإدارة الديون والفواتير"))
     benefits = meta.get("user_benefits", ["حساب تلقائي دقيق للأرصدة", "إرسال الفواتير بالواتساب", "حفظ سحابي آمن لحساباتك"])[:3]
+    icons = ["ph-shield-check", "ph-whatsapp-logo", "ph-cloud-check"]
     cards = "".join(
-        f'<div class="glass-dark rounded-2xl p-5 flex items-center gap-4"><div class="w-12 h-12 rounded-xl bg-emerald-500/20 flex items-center justify-center shrink-0"><i data-lucide="check-circle-2" class="w-7 h-7 text-emerald-400"></i></div><div class="text-xl font-bold">{html.escape(b)}</div></div>'
-        for b in benefits
+        f'<div class="glass-dark rounded-2xl p-5 flex items-center gap-4"><div class="w-14 h-14 rounded-2xl bg-emerald-500/20 flex items-center justify-center shrink-0"><i class="ph-duotone {icons[i % 3]} text-3xl text-emerald-400"></i></div><div class="text-xl font-bold">{html.escape(b)}</div></div>'
+        for i, b in enumerate(benefits)
     )
     if fmt == "facebook":
         return f"""
-        <div class="w-full h-full bg-gradient-to-br from-[#062343] via-[#0a3360] to-[#031326] text-white p-9 flex items-center gap-8 relative">
+        <div class="w-full h-full bg-gradient-to-br from-[#04172d] via-[#062343] to-[#0a3360] text-white p-9 flex items-center gap-8 relative">
           <div class="flex-1 flex flex-col justify-between h-full">
             <div class="flex items-center gap-4">
               <img src="__LOGO__" class="w-16 h-16 rounded-2xl border border-white/20 shadow-lg" />
-              <div><div class="text-2xl font-black">أمان الديون</div><div class="text-sm text-slate-300">تجربة مجانية 30 يوماً</div></div>
+              <div><div class="font-display text-2xl font-black">أمان الديون</div><div class="text-sm text-emerald-300 font-semibold">تجربة مجانية 30 يوماً</div></div>
             </div>
-            <div><h1 class="text-4xl font-black leading-tight mb-3">{title}</h1><p class="text-lg text-slate-300">{sub}</p></div>
+            <div><h1 class="font-display text-4xl font-black leading-tight mb-3">{title}</h1><p class="text-lg text-slate-300">{sub}</p></div>
             <div class="glass-dark rounded-2xl px-5 py-3 flex items-center justify-between text-lg font-extrabold">
               <span dir="ltr" class="flex items-center gap-2"><i data-lucide="globe" class="w-5 h-5 text-sky-400"></i>debtaman.com</span>
               <span dir="ltr" class="flex items-center gap-2 text-emerald-300"><img src="https://cdn.simpleicons.org/whatsapp/25D366" class="w-5 h-5" />736664065</span>
@@ -467,16 +368,16 @@ def fallback_graphic_html(fmt, meta):
           <div class="w-[460px] flex flex-col gap-4">{cards}</div>
         </div>"""
     return f"""
-    <div class="w-full h-full bg-gradient-to-br from-[#062343] via-[#0a3360] to-[#031326] text-white p-12 flex flex-col justify-between relative">
+    <div class="w-full h-full bg-gradient-to-br from-[#04172d] via-[#062343] to-[#0a3360] text-white p-12 flex flex-col justify-between relative">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-4">
           <img src="__LOGO__" class="w-20 h-20 rounded-2xl border border-white/20 shadow-xl" />
-          <div><div class="text-3xl font-black">أمان الديون</div><div class="text-base text-slate-300">دقة وأمان في متابعة حساباتكم</div></div>
+          <div><div class="font-display text-3xl font-black">أمان الديون</div><div class="text-base text-slate-300">دقة وأمان في متابعة حساباتكم</div></div>
         </div>
         <div class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 px-5 py-2 rounded-full font-extrabold text-lg">تجربة مجانية 30 يوماً</div>
       </div>
       <div class="my-4">
-        <h1 class="text-6xl font-black leading-tight mb-5">{title}</h1>
+        <h1 class="font-display text-6xl font-black leading-tight mb-5">{title}</h1>
         <p class="text-2xl text-slate-300 leading-relaxed">{sub}</p>
       </div>
       <div class="flex flex-col gap-4 my-2">{cards}</div>
@@ -487,7 +388,7 @@ def fallback_graphic_html(fmt, meta):
     </div>"""
 
 
-def render_all_formats(ad_id, insp_bytes, insp_info, meta, feature, logo_uri):
+def render_all_formats(ad_id, style, meta, feature, logo_uri):
     out_dir = os.path.join("docs", "generated", ad_id)
     os.makedirs(out_dir, exist_ok=True)
     sizes = {
@@ -500,9 +401,9 @@ def render_all_formats(ad_id, insp_bytes, insp_info, meta, feature, logo_uri):
         browser = p.chromium.launch()
         for fmt, (w, h) in sizes.items():
             try:
-                inner = generate_graphic_ad_html(fmt, w, h, insp_bytes, insp_info, meta, feature)
+                inner = generate_graphic_ad_html(fmt, w, h, style, meta, feature)
             except Exception as e:
-                print(f"[{fmt}] Graphic HTML error: {e}")
+                print(f"[{fmt}] Creative HTML error: {e}")
                 inner = ""
 
             if len(inner) < 200 or "LOGO" not in inner:
@@ -510,9 +411,12 @@ def render_all_formats(ad_id, insp_bytes, insp_info, meta, feature, logo_uri):
                 inner = fallback_graphic_html(fmt, meta)
 
             full_html = wrap_in_agency_shell(w, h, inner, logo_uri)
-            page = browser.new_page(viewport={"width": w, "height": h}, device_scale_factor=1)
+            # دقة فائقة Retina 2x (إنستقرام 2160x2700 — واتساب 4K 2160x3840)
+            page = browser.new_page(viewport={"width": w, "height": h}, device_scale_factor=2)
             page.set_content(full_html, wait_until="networkidle")
-            page.wait_for_timeout(1300)
+            # ضمان تحميل خطوط Alexandria و IBM Plex Sans Arabic بنسبة 100% قبل التصوير
+            page.evaluate("() => document.fonts.ready")
+            page.wait_for_timeout(1200)
             out_path = os.path.join(out_dir, f"{fmt}.png")
             page.screenshot(path=out_path, type="png", clip={"x": 0, "y": 0, "width": w, "height": h})
             page.close()
@@ -521,8 +425,8 @@ def render_all_formats(ad_id, insp_bytes, insp_info, meta, feature, logo_uri):
     return paths
 
 
-def build_telegram_caption(short_copy):
-    header = "✨ <b>تصميم أمان الديون الجاهز</b>\n\n"
+def build_telegram_caption(short_copy, step_num, total_features, feature_name):
+    header = f"✨ <b>أمان الديون — ميزة ({step_num}/{total_features}): {html.escape(feature_name)}</b>\n\n"
     footer_escaped = "\n\n" + html.escape(AD_FOOTER)
     max_body = 1000 - len(header) - len(footer_escaped)
     body = short_copy.strip()
@@ -533,6 +437,16 @@ def build_telegram_caption(short_copy):
 
 def send_telegram_photo(img_bytes, caption, reply_markup=None):
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendPhoto"
+    # التأكد أن حجم الصورة أقل من حد تيليجرام (10MB)
+    if len(img_bytes) > 9_000_000:
+        im = Image.open(io.BytesIO(img_bytes)).convert("RGB")
+        buf = io.BytesIO()
+        im.save(buf, format="JPEG", quality=94)
+        img_bytes = buf.getvalue()
+        fname, mime = "ad.jpg", "image/jpeg"
+    else:
+        fname, mime = "ad.png", "image/png"
+
     data = {
         "chat_id": TELEGRAM_CHAT_ID,
         "caption": caption[:1020],
@@ -543,8 +457,8 @@ def send_telegram_photo(img_bytes, caption, reply_markup=None):
     resp = requests.post(
         url,
         data=data,
-        files={"photo": ("ad.png", img_bytes, "image/png")},
-        timeout=30,
+        files={"photo": (fname, img_bytes, mime)},
+        timeout=40,
     )
     if not resp.ok:
         print("Telegram sendPhoto error:", resp.text)
@@ -561,67 +475,50 @@ def send_telegram_message(text):
 
 
 def run_image_job(app_profile, history):
-    feature, step_num, total_features = pick_next_feature()
-    seen_urls = {item.get("image_url") for item in history}
-
-    selected, insp_bytes, used_kw, insp_info = find_verified_app_ad(seen_urls)
+    feature, style, step_num, total_features = pick_next_feature_and_style()
 
     plan_prompt = f"""
-أنت مدير إبداعي خبير في كتابة الإعلانات والبرومبتات الإبداعية لتطبيقات الفنتك وتتقن الإملاء العربي 100%.
+أنت مدير إبداعي وكاتب إعلانات محترف (Copywriter & Creative Director) متخصص في تطبيقات الفنتك وتتقن الإملاء العربي 100%.
+
 معلومات تطبيق أمان الديون وشروطه الصارمة:
 {app_profile}
 
 ميزة اليوم التي نركز عليها:
 - {feature['name']}: {feature['desc']}
 
-تحليل إعلان الإلهام المرفق (إن وجد): {insp_info.get('style_dna', 'إعلان جرافيك عصري فخم لشركة فنتك')}
-
-ملاحظة هامة: التصميم الجديد سيكون **تصميم جرافيك إبداعي نظيف بدون صور شاشات تطبيق وبدون أي أشخاص أو أرواح** — يركز على الشعار + شرح الميزة + ما سيستفيده التاجر + الموقع `debtaman.com` + الرقم `736664065`.
+المدرسة الإبداعية لهذا البوستر:
+- {style['name']}: {style['brief']}
 
 أعد لي JSON صالح 100% بهذه الحقول فقط:
 {{
-  "headline": "عنوان عربي ضخم وخاطف للعين من 4 إلى 7 كلمات بإملاء عربي سليم 100%",
-  "subheadline": "جملة عربية قوية (10 إلى 16 كلمة) تشرح الميزة وإيش بيستفيد منها التاجر فعلياً",
+  "headline": "عنوان عربي ضخم وخاطف للعين من 4 إلى 7 كلمات بإملاء عربي سليم 100% يلامس وجع التاجر مباشرة",
+  "subheadline": "سطر عربي قوي (10 إلى 15 كلمة) يشرح الميزة وإيش بيستفيد منها التاجر فعلياً",
+  "hero_highlight": "قيمة أو رقم بصري قوي جداً من 1-3 كلمات (مثل: 0 أخطاء، أو ثانيتين، أو 30 يوماً مجاناً، أو ضغطة زر)",
   "user_benefits": [
-    "فائدة عملية 1 للتاجر (4-7 كلمات قوية)",
-    "فائدة عملية 2 للتاجر (4-7 كلمات قوية)",
-    "فائدة عملية 3 للتاجر (4-7 كلمات قوية)"
+    "فائدة عملية وملموسة 1 للتاجر (4-7 كلمات)",
+    "فائدة عملية وملموسة 2 للتاجر (4-7 كلمات)",
+    "فائدة عملية وملموسة 3 للتاجر (4-7 كلمات)"
   ],
-  "ad_copy": "نص إعلاني عربي قصير وجذاب (3 أسطر فقط، بحد أقصى 320 حرفاً لأن الروابط الرسمية ستضاف تلقائياً أسفله) بلمسة يمنية حضرمية قريبة ومهنية وإملاء سليم 100% يبرز الميزة وفائدتها والتجربة المجانية 30 يوماً بدون تكرار الروابط",
-  "flow_prompt": "أبدع هنا في كتابة برومبت عربي فني ومفصّل وجاهز للنسخ لأداة التصميم بالذكاء الاصطناعي (Flow) مستوحى بدقة من الإبداع البصري وتوزيع إعلان الإلهام المرفق، بحيث يبدأ بـ: صمّم إعلاناً جرافيكياً فخماً لتطبيق (أمان الديون) بالاعتماد على الصورة الأولى كمرجع للستايل العام وتوزيع العناصر والإضاءة والخطوط الفنية فقط (مع تجاهل نصوصها الأصلية وإزالة أي أشخاص أو أيدي إن وجدت)، واستخدم صورة الشعار المرفقة (درع أمان الديون) فقط بدون إضافة لقطات شاشة جوال، ثم صف بدقة المشهد الجرافيكي ثلاثي الأبعاد/العصري والأيقونات والألوان (#062343 كحلي، فضي، أخضر زمردي، أحمر قرمزي) واذكر النصوص العربية الدقيقة المطلوب كتابتها في الإعلان (العنوان + الفوائد + التجربة المجانية 30 يوماً + الموقع debtaman.com + رقم الواتساب 736664065) بجودة 4K بدون أي أشخاص أو أرواح أو ذكر Google Play."
+  "ad_copy": "نص إعلاني عربي قصير وقوي (3 أسطر فقط، بحد أقصى 300 حرفاً لأن الروابط الرسمية ستضاف تلقائياً أسفله) بلمسة يمنية حضرمية قريبة ومهنية وإملاء سليم 100% يبرز الميزة وفائدتها والتجربة المجانية 30 يوماً بدون تكرار الروابط",
+  "flow_prompt": "أبدع هنا في كتابة برومبت عربي فني كامل ومبتكر وجاهز للنسخ لأداة التصميم بالذكاء الاصطناعي (Flow) بحيث يرفق المستخدم معه صورة شعار درع أمان الديون فقط (بدون صور شاشات جوال وبدون صورة إلهامية)، ويصف مشهداً جرافيكياً ثلاثي الأبعاد/عصرياً فخماً بأسلوب ({style['name']}) بألوان أمان الديون (#062343 كحلي، فضي، أخضر زمردي، أحمر قرمزي) وأيقونات 3D نظيفة، مع كتابة النصوص العربية الدقيقة (العنوان + الفوائد + تجربة مجانية 30 يوماً + debtaman.com + رقم الواتساب 736664065) بخط عربي عريض احترافي وجودة 4K بدون أي أشخاص أو أرواح أو ذكر Google Play."
 }}
 """
 
-    contents = [plan_prompt]
-    if insp_bytes:
-        contents.insert(0, types.Part.from_bytes(data=insp_bytes, mime_type="image/jpeg"))
-
-    meta = parse_json_safely(call_gemini(contents, expect_json=True))
+    meta = parse_json_safely(call_gemini([plan_prompt], expect_json=True))
 
     ad_id = f"ad_{int(datetime.now(timezone.utc).timestamp())}"
     logo_uri = image_to_data_uri(LOGO_FILE)
 
-    generated_paths = render_all_formats(ad_id, insp_bytes, insp_info, meta, feature, logo_uri)
+    generated_paths = render_all_formats(ad_id, style, meta, feature, logo_uri)
 
-    insp_local_rel = ""
-    if insp_bytes:
-        insp_local_rel = f"generated/{ad_id}/inspiration.jpg"
-        with open(os.path.join("docs", insp_local_rel), "wb") as f:
-            f.write(insp_bytes)
-
-        insp_caption = (
-            f"💡 <b>إعلان إلهامي حقيقي</b> ({html.escape(used_kw)})\n"
-            f"🎯 ميزة اليوم ({step_num}/{total_features}): <b>{html.escape(feature['name'])}</b>"
-        )
-        send_telegram_photo(insp_bytes, insp_caption)
-
+    # رسالة واحدة فخمة ونظيفة فقط على تيليجرام (بدقة 2K Ultra-HD + النص الإعلاني + الروابط + 4 أزرار!)
     main_img_path = os.path.join("docs", generated_paths["instagram"])
     with open(main_img_path, "rb") as f:
         main_img_bytes = f.read()
 
     short_copy = meta.get("ad_copy", "").strip()
     full_ad_copy = f"{short_copy}\n\n{AD_FOOTER}"
-    our_caption = build_telegram_caption(short_copy)
+    our_caption = build_telegram_caption(short_copy, step_num, total_features, feature["name"])
 
     buttons = {
         "inline_keyboard": [
@@ -642,55 +539,23 @@ def run_image_job(app_profile, history):
         "date": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "type": "image",
         "feature_name": feature["name"],
+        "style_name": style["name"],
         "title": meta.get("headline", feature["name"]),
-        "keyword": used_kw or "إبداع مباشر",
-        "image_url": selected.get("image") if selected else generated_paths["instagram"],
-        "inspiration_local": insp_local_rel or generated_paths["instagram"],
-        "source_url": selected.get("url") if selected else "https://debtaman.com",
+        "keyword": style["name"],
+        "image_url": generated_paths["instagram"],
+        "inspiration_local": generated_paths["instagram"],
+        "source_url": "https://debtaman.com",
         "prompt": meta.get("flow_prompt", ""),
         "ad_copy": full_ad_copy,
         "generated": generated_paths,
     }
     history.insert(0, entry)
     save_json(HISTORY_FILE, history)
-    print(f"Pure Graphic Corporate Ad {ad_id} generated and sent successfully!")
+    print(f"Ultra-HD Autonomous Ad {ad_id} ({style['id']}) generated and sent!")
 
 
 def run_video_job(app_profile, keywords, history):
-    feature, step_num, total_features = pick_next_feature()
-    seen_urls = {item.get("source_url") for item in history}
-    random.shuffle(keywords)
-
-    selected = None
-    used_kw = ""
-    ddgs = DDGS(timeout=15)
-
-    for kw in keywords:
-        try:
-            results = ddgs.videos(query=kw, max_results=20)
-            random.shuffle(results)
-            for item in results:
-                vid_url = item.get("content")
-                if not vid_url or vid_url in seen_urls:
-                    continue
-                selected = item
-                used_kw = kw
-                break
-            if selected:
-                break
-        except Exception as e:
-            print(f"Video search error for '{kw}': {e}")
-
-    if not selected:
-        return
-
-    vid_url = selected.get("content", "")
-    title = selected.get("title", "فيديو إعلاني")
-    desc = selected.get("description", "")
-    images_dict = selected.get("images") or {}
-    thumb_url = images_dict.get("large") or images_dict.get("medium") or "" if isinstance(images_dict, dict) else ""
-    thumb_bytes = download_valid_image(thumb_url) if thumb_url else None
-
+    feature, style, step_num, total_features = pick_next_feature_and_style()
     prompt = f"""
 أنت مخرج فيديوهات موشن جرافيك إعلانية قصيرة (Reels / TikTok / حالات واتساب).
 معلومات التطبيق وشروطه الصارمة (ممنوع ظهور أشخاص أو وجوه أو أيدي أو أرواح نهائياً):
@@ -699,31 +564,20 @@ def run_video_job(app_profile, keywords, history):
 ميزة اليوم المستهدفة للفيديو:
 - {feature['name']}: {feature['desc']}
 
-فيديو الإلهام: {title} — {desc}
-
 أعد لي JSON صالح بهذه الحقول:
 {{
-  "storyboard": "خطوات ومشاهد الموشن جرافيك والتايبوغرافي (المشهد 1، المشهد 2، المشهد 3...) بدون أي أشخاص",
-  "script": "السكريبت العربي الكامل (الهوك + التعليق الصوتي بلمسة يمنية حضرمية + النصوص على الشاشة + خاتمة التجربة المجانية 30 يوماً عبر debtaman.com والرقم 736664065)",
+  "title": "عنوان جذاب لفكرة الفيديو",
+  "storyboard": "خطوات ومشاهد الموشن جرافيك والتايبوغرافي (المشهد 1، المشهد 2، المشهد 3، المشهد 4...) بحركات احترافية بدون أي أشخاص",
+  "script": "السكريبت العربي الكامل (الهوك القوي في أول 3 ثوانٍ + التعليق الصوتي بلمسة يمنية حضرمية + النصوص على الشاشة + خاتمة التجربة المجانية 30 يوماً عبر debtaman.com والرقم 736664065)",
   "ad_copy": "نص منشور قصير (3 أسطر) يرافق الفيديو عند نشره"
 }}
 """
-    contents = [prompt]
-    if thumb_bytes:
-        contents.insert(0, types.Part.from_bytes(data=thumb_bytes, mime_type="image/jpeg"))
-
-    data = parse_json_safely(call_gemini(contents, expect_json=True))
-
-    caption = (
-        f"🎬 <b>فكرة فيديو موشن جرافيك ({step_num}/{total_features})</b>\n"
-        f"🎯 الميزة: <b>{html.escape(feature['name'])}</b>\n"
-        f"🔗 <a href=\"{html.escape(vid_url)}\">رابط فيديو الإلهام</a>"
-    )
-    if thumb_bytes:
-        send_telegram_photo(thumb_bytes, caption)
+    data = parse_json_safely(call_gemini([prompt], expect_json=True))
 
     msg = (
-        f"🎬 <b>المشاهد:</b>\n{html.escape(data.get('storyboard', ''))}\n\n"
+        f"🎬 <b>فكرة فيديو موشن جرافيك ({step_num}/{total_features})</b>\n"
+        f"🎯 الميزة: <b>{html.escape(feature['name'])}</b>\n\n"
+        f"🎥 <b>المشاهد:</b>\n{html.escape(data.get('storyboard', ''))}\n\n"
         f"📝 <b>السكريبت الجاهز (اضغط للنسخ):</b>\n<pre>{html.escape(data.get('script', ''))}</pre>"
     )
     send_telegram_message(msg)
@@ -734,10 +588,10 @@ def run_video_job(app_profile, keywords, history):
         "date": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "type": "video",
         "feature_name": feature["name"],
-        "title": title,
-        "keyword": used_kw,
-        "image_url": thumb_url,
-        "source_url": vid_url,
+        "title": data.get("title", feature["name"]),
+        "keyword": "موشن جرافيك إبداعي",
+        "image_url": "",
+        "source_url": "https://debtaman.com",
         "prompt": data.get("script", ""),
         "ad_copy": full_ad_copy,
         "analysis": data.get("storyboard", ""),
