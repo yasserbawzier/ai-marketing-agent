@@ -1,8 +1,10 @@
 {
   "used_features": [
-    1
+    1,
+    2
   ],
   "cycle": 1,
-  "last_feature_id": 1,
-  "total_features": 10
+  "last_feature_id": 2,
+  "total_features": 10,
+  "layout_idx": 1
 }
