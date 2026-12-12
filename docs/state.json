@@ -1,14 +1,12 @@
 {
   "used_features": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6
+    1
   ],
   "cycle": 1,
   "last_feature_id": 6,
   "total_features": 10,
-  "layout_idx": 2
+  "layout_idx": 2,
+  "used_feature_names": [
+    "الفاتورة السريعة والتفصيلية بالأصناف"
+  ]
 }
