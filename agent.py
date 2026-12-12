@@ -1,4 +1,5 @@
 import os
+import re
 import sys
 import io
 import json
@@ -53,15 +54,15 @@ HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 }
 
-# استعلامات احترافية موجّهة لمنصات المصممين العالمية (Dribbble / Behance / Pinterest)
+# استعلامات مركّزة 100% على بوسترات إعلانات تطبيقات الجوال الاحترافية (بدون فواتير ورقية!)
 PRO_DESIGN_QUERIES = [
-    "site:dribbble.com fintech mobile app UI presentation",
-    "site:behance.net fintech mobile app design presentation",
-    "site:dribbble.com banking wallet mobile app showcase",
-    "site:behance.net invoice accounting mobile app UI design",
-    "site:pinterest.com fintech mobile app poster ad design UI",
-    "site:dribbble.com saas mobile app feature promo banner",
-    "site:behance.net mobile app social media ad poster fintech",
+    "site:dribbble.com fintech mobile app promo banner iphone mockup",
+    "site:dribbble.com banking app bento grid UI presentation",
+    "site:behance.net fintech mobile app social media ad poster smartphone",
+    "site:behance.net mobile app store screenshot presentation fintech",
+    "site:pinterest.com fintech mobile app advertisement poster smartphone UI",
+    "site:dribbble.com digital wallet app marketing graphic smartphone",
+    "site:behance.net saas mobile app launch poster 3d smartphone",
 ]
 
 FEATURES = [
@@ -70,137 +71,82 @@ FEATURES = [
         "name": "الفاتورة السريعة والتفصيلية بالأصناف",
         "desc": "أنشئ فاتورة سريعة بالمبلغ والملاحظة في ثانيتين، أو فاتورة تفصيلية بالمنتجات والكميات والأسعار مع حساب تلقائي للإجمالي.",
         "default_screen": "screens/invoice_detailed.png",
+        "second_screen": "screens/invoice_quick.png",
         "default_element": "elements/card_debt.png",
-        "brand_icon": "android",
     },
     {
         "id": 2,
         "name": "إنهاء خلافات مشتريات الأبناء وإشعارات الواتساب",
         "desc": "سجّل الملاحظة مثل (شلها ابنه أحمد) وأرسل الفاتورة مباشرة لولي الأمر عبر الواتساب أو SMS لتنتهي الخلافات للأبد.",
         "default_screen": "screens/invoice_quick.png",
+        "second_screen": "screens/invoice_details.png",
         "default_element": "elements/card_debt.png",
-        "brand_icon": "whatsapp",
     },
     {
         "id": 3,
         "name": "تصنيف العملاء الذكي بـ 3 ألوان واضحة",
         "desc": "اعرف حالة كل عميل بنظرة واحدة: أحمر (عليه فلوس)، أزرق (له فلوس)، أخضر (مسدّد بالكامل) مع بحث وفلاتر فورية.",
         "default_screen": "screens/customers.png",
+        "second_screen": "screens/customer_details.png",
         "default_element": "elements/card_paid.png",
-        "brand_icon": "android",
     },
     {
         "id": 4,
         "name": "سند القبض المالي المعتمد وتحديث الرصيد فوراً",
         "desc": "سجّل أي دفعة مستلمة وأصدر سند قبض معتمد وأرسله للعميل فوراً عبر الواتساب أو SMS مع خصم تلقائي من رصيده.",
         "default_screen": "screens/receipt_details.png",
+        "second_screen": "screens/receipt_add.png",
         "default_element": "elements/card_paid.png",
-        "brand_icon": "whatsapp",
     },
     {
         "id": 5,
         "name": "تحديد سقف الدين للعميل ومتابعة آخر سداد",
         "desc": "احمِ تجارتك بوضع سقف دين لكل عميل وتنبيه تلقائي عند تجاوزه، مع معرفة آخر تاريخ سداد والاتصال أو المراسلة بضغطة زر.",
         "default_screen": "screens/customer_details.png",
+        "second_screen": "screens/add_customer.png",
         "default_element": "elements/card_debt.png",
-        "brand_icon": "whatsapp",
     },
     {
         "id": 6,
         "name": "كشف حساب PDF رسمي بباركود وإرساله بالواتساب",
         "desc": "صدّر كشف حساب PDF رسمي بشعار متجرك وأرسله للعميل على الواتساب بضغطة زر واحدة.",
         "default_screen": "screens/statement_ready.png",
+        "second_screen": "screens/statement_pdf.png",
         "default_element": "elements/card_credit.png",
-        "brand_icon": "whatsapp",
     },
     {
         "id": 7,
         "name": "تقرير الديون الشامل والجرد الفوري بضغطة زر",
         "desc": "وداعاً للآلة الحاسبة والورقة والقلم؛ استخرج تقريراً شاملاً جاهزاً للطباعة بكل العملاء المدينين والإجمالي العام للديون فوراً.",
         "default_screen": "screens/debt_report_total.png",
+        "second_screen": "screens/reports_export.png",
         "default_element": "elements/card_debt.png",
-        "brand_icon": "android",
     },
     {
         "id": 8,
         "name": "سجل الحركات الشامل ومتابعة الفواتير المسددة جزئياً",
         "desc": "راقب آلاف الفواتير وسندات القبض واعرف الفواتير غير المسددة والمسددة جزئياً بكل دقة ووضوح.",
         "default_screen": "screens/transactions.png",
+        "second_screen": "screens/statement.png",
         "default_element": "elements/card_debt.png",
-        "brand_icon": "android",
     },
     {
         "id": 9,
         "name": "تخصيص قوالب رسائل الواتساب والـ SMS باسم متجرك",
         "desc": "عدّل نص رسائل الفواتير وسندات القبض كما تحب ليظهر اسم متجرك واسم العميل والمبلغ والتاريخ تلقائياً.",
         "default_screen": "screens/message_templates.png",
+        "second_screen": "screens/invoice_details.png",
         "default_element": "elements/card_paid.png",
-        "brand_icon": "whatsapp",
     },
     {
         "id": 10,
         "name": "المزامنة السحابية والنسخ الاحتياطي الآمن",
         "desc": "احفظ حسابات متجرك وبيانات عملائك على الإنترنت واسترجعها بأمان في أي وقت حتى لو ضاع أو تعطل جوالك.",
         "default_screen": "screens/cloud_backup.png",
+        "second_screen": "screens/login.png",
         "default_element": "elements/card_credit.png",
-        "brand_icon": "android",
     },
 ]
-
-THEMES = {
-    "dark_luxury_navy": {
-        "bg": "radial-gradient(circle at 20% 20%, #0d3b66 0%, #062343 55%, #031326 100%)",
-        "text": "#ffffff",
-        "subtext": "#cbd5e1",
-        "card_bg": "rgba(255, 255, 255, 0.08)",
-        "card_border": "rgba(255, 255, 255, 0.16)",
-        "badge_bg": "rgba(16, 185, 129, 0.20)",
-        "badge_text": "#6ee7b7",
-        "cta_bg": "linear-gradient(135deg, #10b981 0%, #059669 100%)",
-        "cta_text": "#ffffff",
-        "glow": "rgba(56, 189, 248, 0.24)",
-        "accent": "#34d399",
-    },
-    "clean_corporate_light": {
-        "bg": "linear-gradient(145deg, #f8fafc 0%, #eef2f7 60%, #e2e8f0 100%)",
-        "text": "#062343",
-        "subtext": "#334155",
-        "card_bg": "#ffffff",
-        "card_border": "rgba(6, 35, 67, 0.14)",
-        "badge_bg": "#062343",
-        "badge_text": "#ffffff",
-        "cta_bg": "linear-gradient(135deg, #062343 0%, #0d3b66 100%)",
-        "cta_text": "#ffffff",
-        "glow": "rgba(6, 35, 67, 0.10)",
-        "accent": "#059669",
-    },
-    "emerald_trust_fintech": {
-        "bg": "radial-gradient(circle at 80% 15%, #065f46 0%, #062343 60%, #041529 100%)",
-        "text": "#ffffff",
-        "subtext": "#d1fae5",
-        "card_bg": "rgba(255, 255, 255, 0.09)",
-        "card_border": "rgba(110, 231, 183, 0.25)",
-        "badge_bg": "#ffffff",
-        "badge_text": "#065f46",
-        "cta_bg": "linear-gradient(135deg, #25D366 0%, #059669 100%)",
-        "cta_text": "#ffffff",
-        "glow": "rgba(37, 211, 102, 0.22)",
-        "accent": "#34d399",
-    },
-    "crimson_alert_modern": {
-        "bg": "radial-gradient(circle at 15% 85%, #7f1d1d 0%, #062343 58%, #031224 100%)",
-        "text": "#ffffff",
-        "subtext": "#e2e8f0",
-        "card_bg": "rgba(255, 255, 255, 0.08)",
-        "card_border": "rgba(248, 113, 113, 0.25)",
-        "badge_bg": "rgba(220, 38, 38, 0.28)",
-        "badge_text": "#fecaca",
-        "cta_bg": "linear-gradient(135deg, #10b981 0%, #047857 100%)",
-        "cta_text": "#ffffff",
-        "glow": "rgba(239, 68, 68, 0.22)",
-        "accent": "#fca5a5",
-    },
-}
 
 
 def load_json(path, default):
@@ -228,7 +174,7 @@ def load_app_profile():
     vid_kw = [
         "mobile app UI motion graphics promo video",
         "fintech app 3d smartphone commercial animation",
-        "invoice accounting app explainer motion graphics video",
+        "modern saas mobile app typography promo video",
     ]
     for line in text.splitlines():
         if line.strip().startswith("VIDEO_KEYWORDS:"):
@@ -245,7 +191,7 @@ def load_app_profile():
 
 
 def pick_next_feature():
-    state = load_json(STATE_FILE, {"used_features": [], "cycle": 1, "layout_idx": 0})
+    state = load_json(STATE_FILE, {"used_features": [], "cycle": 1})
     used = state.get("used_features", [])
     remaining = [f for f in FEATURES if f["id"] not in used]
     if not remaining:
@@ -255,16 +201,11 @@ def pick_next_feature():
 
     chosen = remaining[0]
     used.append(chosen["id"])
-    layouts = ["hero_center_3d", "before_after_compare", "metric_power_card", "floating_showcase", "spotlight_split"]
-    layout_idx = state.get("layout_idx", 0) % len(layouts)
-    chosen_layout = layouts[layout_idx]
-
     state["used_features"] = used
     state["last_feature_id"] = chosen["id"]
     state["total_features"] = len(FEATURES)
-    state["layout_idx"] = (layout_idx + 1) % len(layouts)
     save_json(STATE_FILE, state)
-    return chosen, chosen_layout, len(used), len(FEATURES)
+    return chosen, len(used), len(FEATURES)
 
 
 def resolve_asset_path(rel_path, fallback_path):
@@ -310,10 +251,10 @@ def image_to_data_uri(full_path, auto_trim=False):
 def download_valid_image(url):
     try:
         r = requests.get(url, headers=HEADERS, timeout=15)
-        if r.status_code != 200 or len(r.content) < 15000:
+        if r.status_code != 200 or len(r.content) < 18000:
             return None
         img = Image.open(io.BytesIO(r.content))
-        if img.width < 400 or img.height < 300:
+        if img.width < 450 or img.height < 350:
             return None
         if img.mode != "RGB":
             img = img.convert("RGB")
@@ -354,23 +295,30 @@ def parse_json_safely(raw_text):
     return json.loads(clean.strip())
 
 
-def is_valid_app_inspiration(img_bytes):
-    """فلتر ذكي بـ Gemini لرفض أي صور كرتون أو قطط أو صور أشخاص عشوائية وقبول تصاميم التطبيقات الاحترافية فقط"""
+def inspect_inspiration_image(img_bytes):
+    """فلتر صارم جداً: يقبل فقط بوسترات وتصاميم إعلانات تطبيقات جوال احترافية فيها جوال Smartphone وتوزيع إبداعي"""
     check_prompt = """
-Inspect this image strictly. Return JSON: {"valid": true or false, "reason": "short reason"}.
-Return valid=true ONLY IF this image is a professional mobile app UI showcase, SaaS/fintech advertisement poster, smartphone app mockup presentation, or corporate graphic ad design WITHOUT prominent cartoons, animals, memes, or random human portraits.
-Return valid=false for cartoons (e.g. cats/characters), food photos, selfies, people photos, or unrelated images.
+Inspect this image VERY STRICTLY. Return JSON:
+{"valid": true or false, "layout_summary": "short description of visual layout, background mood, card placement, and phone angle", "reason": "short reason"}
+
+Return valid=true ONLY IF:
+1. It is a REAL professional mobile app advertisement poster, Dribbble/Behance mobile app UI showcase, App Store screenshot promo, or modern fintech Bento Grid marketing graphic.
+2. It visibly features at least ONE smartphone/mobile UI screen AND polished marketing graphic design (background, typography, visual hierarchy).
+3. It has NO cartoons/animals/memes, NO plain blank Word/PDF invoice documents, NO spreadsheets, and NO dominant human portraits/faces.
+
+Return valid=false for blank invoice templates, paper forms, cartoons, food, plain web tables, or unrelated stock photos.
 """
     try:
         res = parse_json_safely(
             call_gemini([types.Part.from_bytes(data=img_bytes, mime_type="image/jpeg"), check_prompt], expect_json=True)
         )
         ok = bool(res.get("valid", False))
-        print(f"Inspiration filter -> valid={ok} ({res.get('reason', '')})")
-        return ok
+        summary = res.get("layout_summary", "")
+        print(f"Strict filter -> valid={ok} | {res.get('reason', '')}")
+        return ok, summary
     except Exception as e:
-        print(f"Filter check error: {e}")
-        return True
+        print(f"Filter error: {e}")
+        return False, ""
 
 
 def find_pro_inspiration(seen_urls):
@@ -378,10 +326,11 @@ def find_pro_inspiration(seen_urls):
     random.shuffle(queries)
     ddgs = DDGS(timeout=15)
     checked = 0
+    fallback = None
 
     for kw in queries:
         try:
-            print(f"Searching pro designs: {kw}")
+            print(f"Searching pro mobile app posters: {kw}")
             results = ddgs.images(query=kw, max_results=20)
             random.shuffle(results)
             for item in results:
@@ -391,84 +340,57 @@ def find_pro_inspiration(seen_urls):
                 data = download_valid_image(img_url)
                 if not data:
                     continue
+                if fallback is None:
+                    fallback = (item, data, kw, "Modern clean mobile app presentation with bold typography and smartphone showcase")
                 checked += 1
-                if is_valid_app_inspiration(data):
-                    return item, data, kw
-                if checked >= 8:
-                    return item, data, kw
+                ok, summary = inspect_inspiration_image(data)
+                if ok:
+                    return item, data, kw, summary
+                if checked >= 12:
+                    return fallback
         except Exception as e:
             print(f"Search error for '{kw}': {e}")
-    return None, None, ""
+    return fallback if fallback else (None, None, "", "")
 
 
-def build_poster_html(fmt, layout_variant, design, logo_uri, screen_uri, element_uri):
-    theme_key = design.get("theme", "dark_luxury_navy")
-    t = THEMES.get(theme_key, THEMES["dark_luxury_navy"])
+def extract_section(text, tag, next_tags):
+    if tag not in text:
+        return ""
+    part = text.split(tag, 1)[1]
+    for nt in next_tags:
+        if nt in part:
+            part = part.split(nt, 1)[0]
+    part = part.strip()
+    if part.startswith("```"):
+        part = part.split("\n", 1)[1] if "\n" in part else part
+        if part.endswith("```"):
+            part = part.rsplit("```", 1)[0]
+    return part.strip()
 
-    badge = html.escape(design.get("badge_text", "أمان الديون"))
-    headline = html.escape(design.get("headline", "أدر دفتر ديونك باحترافية"))
-    subheadline = html.escape(design.get("subheadline", "دقة وأمان في متابعة حسابات عملائك بضغطة زر"))
-    cta = html.escape(design.get("cta_text", "جرّبه مجاناً 30 يوماً — debtaman.com"))
-    metric_num = html.escape(design.get("metric_number", "30 يوماً"))
-    metric_lbl = html.escape(design.get("metric_label", "تجربة مجانية كاملة"))
-    before_txt = html.escape(design.get("before_text", "دفتر ورقي وأخطاء حسابية وخلافات مع العملاء"))
-    after_txt = html.escape(design.get("after_text", "حساب تلقائي دقيق وإشعارات فورية عبر الواتساب"))
 
-    pills = design.get("feature_pills", [])[:3]
-    brand_icon = design.get("brand_icon", "whatsapp")
-
-    brand_icon_html = ""
-    if brand_icon == "whatsapp":
-        brand_icon_html = '<img src="https://cdn.simpleicons.org/whatsapp/25D366" class="brand-svg" onerror="this.style.display=\'none\'">'
-    elif brand_icon == "android":
-        brand_icon_html = '<img src="https://cdn.simpleicons.org/android/3DDC84" class="brand-svg" onerror="this.style.display=\'none\'">'
-
-    pills_html = ""
-    for p in pills:
-        ic = html.escape(p.get("icon", "check-circle"))
-        tx = html.escape(p.get("text", ""))
-        pills_html += f'<div class="pill"><i data-lucide="{ic}" class="pill-icon"></i><span>{tx}</span></div>'
-
-    floating_html = f'<img src="{element_uri}" class="floating-card" alt="UI Card">' if element_uri else ""
-
-    # عنصر إضافي حسب التخطيط المختار من بين الـ 5 قوالب الإبداعية
-    extra_block = f'<div class="pills">{pills_html}</div>'
-    phone_cls = "phone-frame"
-    if layout_variant == "hero_center_3d":
-        phone_cls = "phone-frame phone-3d"
-    elif layout_variant == "before_after_compare":
-        extra_block = f"""
-        <div class="compare-grid">
-          <div class="cmp-box cmp-bad"><i data-lucide="x-circle" class="cmp-ic-bad"></i><div><div class="cmp-lbl">الطريقة القديمة</div><div class="cmp-txt">{before_txt}</div></div></div>
-          <div class="cmp-box cmp-good"><i data-lucide="check-circle-2" class="cmp-ic-good"></i><div><div class="cmp-lbl">مع أمان الديون</div><div class="cmp-txt">{after_txt}</div></div></div>
-        </div>"""
-    elif layout_variant == "metric_power_card":
-        extra_block = f"""
-        <div class="metric-row">
-          <div class="metric-box"><div class="metric-num">{metric_num}</div><div class="metric-lbl">{metric_lbl}</div></div>
-          <div class="pills" style="flex:1;">{pills_html}</div>
-        </div>"""
-    elif layout_variant == "floating_showcase":
-        phone_cls = "phone-frame phone-tilt"
-        floating_html += f'<div class="trust-chip"><i data-lucide="shield-check" style="width:22px;height:22px;color:#34d399;"></i><span>{metric_num} • {metric_lbl}</span></div>'
-    elif layout_variant == "spotlight_split":
-        phone_cls = "phone-frame phone-spotlight"
-
-    if fmt == "facebook":
-        w, h, body_cls = 1200, 630, "fmt-fb"
-    elif fmt == "whatsapp":
-        w, h, body_cls = 1080, 1920, "fmt-wa"
+def wrap_in_agency_shell(w, h, inner_html, logo_uri, screen1_uri, screen2_uri, element_uri):
+    # استبدال الصور الحقيقية بدقة وإزالة أي وسم لصورة غير موجودة
+    html_body = inner_html
+    html_body = html_body.replace("{{LOGO}}", logo_uri)
+    html_body = html_body.replace("{{SCREEN_1}}", screen1_uri)
+    if screen2_uri:
+        html_body = html_body.replace("{{SCREEN_2}}", screen2_uri)
     else:
-        w, h, body_cls = 1080, 1350, "fmt-ig"
+        html_body = re.sub(r'<img[^>]*\{\{SCREEN_2\}\}[^>]*>', '', html_body)
+    if element_uri:
+        html_body = html_body.replace("{{ELEMENT}}", element_uri)
+    else:
+        html_body = re.sub(r'<img[^>]*\{\{ELEMENT\}\}[^>]*>', '', html_body)
 
-    template = """<!DOCTYPE html>
+    shell = """<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; }
   html, body {
     width: __W__px;
     height: __H__px;
@@ -477,257 +399,118 @@ def build_poster_html(fmt, layout_variant, design, logo_uri, screen_uri, element
     overflow: hidden;
     position: relative;
     font-family: 'Cairo', sans-serif;
-    background: __BG__;
-    color: __TEXT__;
+    direction: rtl;
   }
-  .bg-canvas {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    overflow: hidden; pointer-events: none; z-index: 0;
+  .noise-overlay {
+    position: absolute; inset: 0; pointer-events: none; z-index: 50; opacity: 0.045;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
-  .orb-1 {
-    position: absolute; width: 520px; height: 520px; border-radius: 50%;
-    background: __GLOW__; filter: blur(95px); top: -120px; left: -80px;
-  }
-  .orb-2 {
-    position: absolute; width: 480px; height: 480px; border-radius: 50%;
-    background: __GLOW__; filter: blur(95px); bottom: -120px; right: -80px;
-  }
-  .grid-overlay {
-    position: absolute; inset: 0; opacity: 0.05;
-    background-image: linear-gradient(__TEXT__ 1px, transparent 1px), linear-gradient(90deg, __TEXT__ 1px, transparent 1px);
-    background-size: 46px 46px;
-  }
-
-  .wrap {
-    position: relative; z-index: 2; width: 100%; height: 100%;
-    display: flex; flex-direction: column; justify-content: space-between;
-  }
-  .header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-  .brand { display: flex; align-items: center; gap: 16px; }
-  .logo {
-    width: 72px; height: 72px; border-radius: 18px; flex-shrink: 0;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.35);
-    border: 2px solid rgba(255,255,255,0.22);
-  }
-  .brand-name { font-size: 32px; font-weight: 900; line-height: 1.1; }
-  .brand-tag { font-size: 16px; color: __SUBTEXT__; font-weight: 600; }
-
-  .badge {
-    display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0;
-    background: __BADGE_BG__; color: __BADGE_TEXT__;
-    padding: 10px 22px; border-radius: 999px;
-    font-size: 19px; font-weight: 800; border: 1px solid __CARD_BORDER__;
-  }
-  .brand-svg { width: 24px; height: 24px; }
-
-  .headline { font-weight: 900; line-height: 1.24; }
-  .subheadline { color: __SUBTEXT__; font-weight: 600; line-height: 1.48; }
-
-  .pills { display: flex; flex-wrap: wrap; gap: 10px; }
-  .pill {
-    display: inline-flex; align-items: center; gap: 9px;
-    background: __CARD_BG__; border: 1px solid __CARD_BORDER__;
-    padding: 9px 16px; border-radius: 14px; font-size: 18px; font-weight: 700;
-  }
-  .pill-icon { width: 20px; height: 20px; color: __ACCENT__; flex-shrink: 0; }
-
-  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .cmp-box {
-    display: flex; align-items: flex-start; gap: 10px;
-    padding: 12px 16px; border-radius: 16px; border: 1px solid __CARD_BORDER__;
-  }
-  .cmp-bad { background: rgba(220, 38, 38, 0.16); border-color: rgba(248, 113, 113, 0.35); }
-  .cmp-good { background: rgba(16, 185, 129, 0.16); border-color: rgba(52, 211, 153, 0.40); }
-  .cmp-ic-bad { width: 24px; height: 24px; color: #f87171; flex-shrink: 0; margin-top: 2px; }
-  .cmp-ic-good { width: 24px; height: 24px; color: #34d399; flex-shrink: 0; margin-top: 2px; }
-  .cmp-lbl { font-size: 14px; font-weight: 800; opacity: 0.85; }
-  .cmp-txt { font-size: 16px; font-weight: 700; line-height: 1.35; }
-
-  .metric-row { display: flex; align-items: center; gap: 16px; }
-  .metric-box {
-    background: __CTA_BG__; color: #fff; padding: 12px 22px; border-radius: 18px;
-    text-align: center; min-width: 170px; box-shadow: 0 12px 28px rgba(0,0,0,0.28);
-  }
-  .metric-num { font-size: 30px; font-weight: 900; line-height: 1.1; }
-  .metric-lbl { font-size: 14px; font-weight: 700; opacity: 0.95; }
-
-  .phone-stage {
-    position: relative; display: flex; align-items: center; justify-content: center;
-    perspective: 1200px;
-  }
-  .phone-frame {
-    background: #0b1220; border-radius: 40px; padding: 11px;
-    box-shadow: 0 32px 70px rgba(0, 0, 0, 0.52), 0 0 0 2px rgba(255,255,255,0.20);
+  /* مجسّم جوال احترافي بـ Dynamic Island وإطار تيتانيوم وظل استوديو */
+  .iphone-frame {
     position: relative;
+    background: linear-gradient(145deg, #334155 0%, #0b1120 45%, #1e293b 100%);
+    padding: 11px;
+    border-radius: 44px;
+    box-shadow: 0 36px 80px -14px rgba(0,0,0,0.62), inset 0 1px 1px rgba(255,255,255,0.35), 0 0 0 1.5px rgba(255,255,255,0.16);
+    display: inline-block;
   }
-  .phone-3d { transform: rotateY(-8deg) rotateX(3deg); }
-  .phone-tilt { transform: rotate(2.5deg); }
-  .phone-spotlight { box-shadow: 0 0 0 12px rgba(255,255,255,0.06), 0 32px 70px rgba(0,0,0,0.55); }
-  .phone-screen {
-    display: block; border-radius: 30px; object-fit: cover; object-position: top; background: #ffffff;
+  .iphone-frame::before {
+    content: "";
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 88px;
+    height: 22px;
+    background: #020617;
+    border-radius: 999px;
+    z-index: 15;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
   }
-  .floating-card {
-    position: absolute; border-radius: 18px;
-    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.48), 0 0 0 2px rgba(255,255,255,0.25);
-    transform: rotate(-3deg); z-index: 5;
+  .iphone-screen {
+    display: block;
+    border-radius: 34px;
+    object-fit: cover;
+    object-position: top;
+    background: #ffffff;
   }
-  .trust-chip {
-    position: absolute; right: 24px; top: 36px; z-index: 6;
-    display: inline-flex; align-items: center; gap: 10px;
-    background: rgba(6, 35, 67, 0.92); color: #ffffff;
-    border: 1px solid rgba(52, 211, 153, 0.45);
-    padding: 10px 18px; border-radius: 16px; font-size: 18px; font-weight: 800;
-    box-shadow: 0 14px 32px rgba(0,0,0,0.4);
+  .glass-card {
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
   }
-
-  .footer {
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    background: __CARD_BG__; border: 1px solid __CARD_BORDER__;
-    border-radius: 22px; padding: 16px 24px;
+  .floating-ui {
+    border-radius: 20px;
+    box-shadow: 0 26px 60px rgba(0, 0, 0, 0.48), 0 0 0 2px rgba(255, 255, 255, 0.28);
   }
-  .cta-btn {
-    background: __CTA_BG__; color: __CTA_TEXT__;
-    padding: 13px 26px; border-radius: 15px;
-    font-size: 21px; font-weight: 800;
-    display: inline-flex; align-items: center; gap: 10px;
-    box-shadow: 0 10px 24px rgba(0,0,0,0.25);
-  }
-  .site-url {
-    font-size: 23px; font-weight: 900; letter-spacing: 0.4px; direction: ltr;
-    display: flex; align-items: center; gap: 10px;
-  }
-
-  /* === إنستقرام 1080x1350 === */
-  .fmt-ig .wrap { padding: 46px 52px; gap: 20px; }
-  .fmt-ig .headline { font-size: 46px; margin-bottom: 8px; }
-  .fmt-ig .subheadline { font-size: 22px; }
-  .fmt-ig .phone-stage { flex: 1; }
-  .fmt-ig .phone-screen { width: 375px; height: 590px; }
-  .fmt-ig .floating-card { width: 325px; left: 24px; bottom: 32px; }
-
-  /* === حالة واتساب 1080x1920 === */
-  .fmt-wa .wrap { padding: 74px 56px; gap: 26px; }
-  .fmt-wa .logo { width: 84px; height: 84px; }
-  .fmt-wa .brand-name { font-size: 36px; }
-  .fmt-wa .headline { font-size: 56px; margin-bottom: 12px; text-align: center; }
-  .fmt-wa .subheadline { font-size: 26px; text-align: center; }
-  .fmt-wa .pills { justify-content: center; gap: 12px; }
-  .fmt-wa .pill { font-size: 21px; padding: 11px 20px; }
-  .fmt-wa .phone-stage { flex: 1; }
-  .fmt-wa .phone-screen { width: 455px; height: 810px; }
-  .fmt-wa .floating-card { width: 380px; left: 20px; bottom: 60px; }
-  .fmt-wa .footer { flex-direction: column; gap: 12px; padding: 22px; text-align: center; }
-  .fmt-wa .cta-btn { font-size: 25px; padding: 16px 34px; }
-
-  /* === منشور فيسبوك 1200x630 === */
-  .fmt-fb .wrap { flex-direction: row; padding: 36px 44px; gap: 32px; align-items: center; }
-  .fmt-fb .left-col { flex: 1.25; display: flex; flex-direction: column; justify-content: space-between; height: 100%; }
-  .fmt-fb .right-col { flex: 0.85; height: 100%; display: flex; align-items: center; justify-content: center; }
-  .fmt-fb .logo { width: 56px; height: 56px; border-radius: 14px; }
-  .fmt-fb .brand-name { font-size: 25px; }
-  .fmt-fb .badge { font-size: 15px; padding: 7px 14px; }
-  .fmt-fb .headline { font-size: 35px; margin: 6px 0; }
-  .fmt-fb .subheadline { font-size: 18px; }
-  .fmt-fb .pill { font-size: 15px; padding: 7px 12px; }
-  .fmt-fb .cmp-txt { font-size: 14px; }
-  .fmt-fb .metric-num { font-size: 24px; }
-  .fmt-fb .phone-screen { width: 285px; height: 495px; }
-  .fmt-fb .floating-card { width: 225px; left: 0px; bottom: 20px; }
-  .fmt-fb .trust-chip { display: none; }
-  .fmt-fb .footer { padding: 12px 16px; border-radius: 16px; }
-  .fmt-fb .cta-btn { font-size: 16px; padding: 10px 16px; }
-  .fmt-fb .site-url { font-size: 18px; }
 </style>
 </head>
-<body class="__BODY_CLS__">
-  <div class="bg-canvas">
-    <div class="orb-1"></div>
-    <div class="orb-2"></div>
-    <div class="grid-overlay"></div>
+<body>
+  <div class="noise-overlay"></div>
+  <div style="width:__W__px; height:__H__px; overflow:hidden; position:relative;">
+    __INNER__
   </div>
-  __CONTENT__
 <script>
   if (window.lucide) { lucide.createIcons(); }
 </script>
 </body>
 </html>"""
+    return shell.replace("__W__", str(w)).replace("__H__", str(h)).replace("__INNER__", html_body)
 
-    header_block = f"""
-    <div class="header">
-      <div class="brand">
-        <img src="{logo_uri}" class="logo" alt="Logo">
-        <div>
-          <div class="brand-name">أمان الديون</div>
-          <div class="brand-tag">دقة وأمان في متابعة حساباتكم</div>
-        </div>
-      </div>
-      <div class="badge">{brand_icon_html}<span>{badge}</span></div>
-    </div>"""
 
-    text_block = f"""
-    <div>
-      <h1 class="headline">{headline}</h1>
-      <p class="subheadline">{subheadline}</p>
-    </div>"""
-
-    phone_block = f"""
-    <div class="phone-stage">
-      <div class="{phone_cls}">
-        <img src="{screen_uri}" class="phone-screen" alt="App Screen">
-      </div>
-      {floating_html}
-    </div>"""
-
-    footer_block = f"""
-    <div class="footer">
-      <div class="cta-btn"><i data-lucide="download" style="width:22px;height:22px;"></i><span>{cta}</span></div>
-      <div class="site-url"><i data-lucide="globe" style="width:22px;height:22px;color:#38bdf8;"></i>debtaman.com</div>
-    </div>"""
-
+def fallback_html(fmt, title, subtitle):
+    t = html.escape(title)
+    s = html.escape(subtitle)
     if fmt == "facebook":
-        content = f"""
-        <div class="wrap">
-          <div class="left-col">
-            {header_block}
-            {text_block}
-            {extra_block}
-            {footer_block}
+        return f"""
+        <div class="w-full h-full bg-gradient-to-br from-[#062343] via-[#092e57] to-[#031326] text-white p-10 flex items-center justify-between gap-8 relative">
+          <div class="flex-1 flex flex-col justify-between h-full">
+            <div class="flex items-center gap-4">
+              <img src="{{{{LOGO}}}}" class="w-16 h-16 rounded-2xl shadow-xl border border-white/20" />
+              <div><div class="text-2xl font-black">أمان الديون</div><div class="text-sm text-slate-300">دقة وأمان في متابعة حساباتكم</div></div>
+            </div>
+            <div>
+              <h1 class="text-4xl font-black leading-tight mb-3">{t}</h1>
+              <p class="text-lg text-slate-300 leading-relaxed">{s}</p>
+            </div>
+            <div class="flex items-center justify-between glass-card rounded-2xl px-5 py-3">
+              <span class="bg-emerald-500 text-white font-extrabold px-5 py-2 rounded-xl text-base">جرّبه مجاناً 30 يوماً</span>
+              <span class="font-black text-xl tracking-wide" dir="ltr">debtaman.com</span>
+            </div>
           </div>
-          <div class="right-col">{phone_block}</div>
+          <div class="relative flex items-center justify-center">
+            <div class="iphone-frame"><img src="{{{{SCREEN_1}}}}" class="iphone-screen w-[280px] h-[500px]" /></div>
+            <img src="{{{{ELEMENT}}}}" class="floating-ui w-[220px] absolute -left-4 bottom-6 -rotate-3" />
+          </div>
         </div>"""
-    else:
-        content = f"""
-        <div class="wrap">
-          {header_block}
-          {text_block}
-          {extra_block}
-          {phone_block}
-          {footer_block}
-        </div>"""
-
-    replacements = {
-        "__W__": str(w),
-        "__H__": str(h),
-        "__BG__": t["bg"],
-        "__TEXT__": t["text"],
-        "__SUBTEXT__": t["subtext"],
-        "__CARD_BG__": t["card_bg"],
-        "__CARD_BORDER__": t["card_border"],
-        "__BADGE_BG__": t["badge_bg"],
-        "__BADGE_TEXT__": t["badge_text"],
-        "__CTA_BG__": t["cta_bg"],
-        "__CTA_TEXT__": t["cta_text"],
-        "__GLOW__": t["glow"],
-        "__ACCENT__": t["accent"],
-        "__BODY_CLS__": body_cls,
-        "__CONTENT__": content,
-    }
-    for k, v in replacements.items():
-        template = template.replace(k, v)
-    return template
+    h_img = "h-[820px] w-[440px]" if fmt == "whatsapp" else "h-[600px] w-[360px]"
+    pad = "p-16" if fmt == "whatsapp" else "p-12"
+    return f"""
+    <div class="w-full h-full bg-gradient-to-br from-[#062343] via-[#0a3360] to-[#031326] text-white {pad} flex flex-col justify-between relative">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-4">
+          <img src="{{{{LOGO}}}}" class="w-18 h-18 rounded-2xl shadow-xl border border-white/20" style="width:72px;height:72px;" />
+          <div><div class="text-3xl font-black">أمان الديون</div><div class="text-base text-slate-300">دقة وأمان في متابعة حساباتكم</div></div>
+        </div>
+        <div class="glass-card px-5 py-2 rounded-full text-emerald-300 font-extrabold text-lg">تجربة 30 يوماً مجاناً</div>
+      </div>
+      <div class="text-center my-2">
+        <h1 class="text-5xl font-black leading-tight mb-3">{t}</h1>
+        <p class="text-2xl text-slate-300">{s}</p>
+      </div>
+      <div class="flex-1 flex items-center justify-center relative">
+        <div class="iphone-frame"><img src="{{{{SCREEN_1}}}}" class="iphone-screen {h_img}" /></div>
+        <img src="{{{{ELEMENT}}}}" class="floating-ui w-[320px] absolute left-4 bottom-10 -rotate-3" />
+      </div>
+      <div class="glass-card rounded-2xl px-7 py-4 flex items-center justify-between">
+        <span class="bg-emerald-500 text-white font-extrabold px-6 py-3 rounded-xl text-xl">حمّله مجاناً الآن</span>
+        <span class="font-black text-2xl" dir="ltr">debtaman.com</span>
+      </div>
+    </div>"""
 
 
-def render_all_formats(ad_id, layout_variant, design, logo_uri, screen_uri, element_uri):
+def render_all_formats(ad_id, html_map, meta, logo_uri, screen1_uri, screen2_uri, element_uri):
     out_dir = os.path.join("docs", "generated", ad_id)
     os.makedirs(out_dir, exist_ok=True)
     sizes = {
@@ -739,10 +522,15 @@ def render_all_formats(ad_id, layout_variant, design, logo_uri, screen_uri, elem
     with sync_playwright() as p:
         browser = p.chromium.launch()
         for fmt, (w, h) in sizes.items():
+            inner = html_map.get(fmt, "")
+            if len(inner) < 120 or "{{SCREEN_1}}" not in inner:
+                print(f"Using luxury fallback for {fmt}")
+                inner = fallback_html(fmt, meta.get("headline", "أمان الديون"), meta.get("subheadline", ""))
+
+            full_html = wrap_in_agency_shell(w, h, inner, logo_uri, screen1_uri, screen2_uri, element_uri)
             page = browser.new_page(viewport={"width": w, "height": h}, device_scale_factor=1)
-            html_code = build_poster_html(fmt, layout_variant, design, logo_uri, screen_uri, element_uri)
-            page.set_content(html_code, wait_until="networkidle")
-            page.wait_for_timeout(700)
+            page.set_content(full_html, wait_until="networkidle")
+            page.wait_for_timeout(1200)
             out_path = os.path.join(out_dir, f"{fmt}.png")
             page.screenshot(path=out_path, type="png", clip={"x": 0, "y": 0, "width": w, "height": h})
             page.close()
@@ -754,7 +542,6 @@ def render_all_formats(ad_id, layout_variant, design, logo_uri, screen_uri, elem
 def build_telegram_caption(short_copy):
     header = "✨ <b>تصميم أمان الديون الجاهز</b>\n\n"
     footer_escaped = "\n\n" + html.escape(AD_FOOTER)
-    # نضمن بقاء كل الروابط ورقم الواتساب كاملة داخل حد تيليجرام (1024 حرف)
     max_body = 1000 - len(header) - len(footer_escaped)
     body = short_copy.strip()
     if len(body) > max_body:
@@ -792,16 +579,17 @@ def send_telegram_message(text):
 
 
 def run_image_job(app_profile, images_catalog, history):
-    feature, layout_variant, step_num, total_features = pick_next_feature()
+    feature, step_num, total_features = pick_next_feature()
     seen_urls = {item.get("image_url") for item in history}
 
-    selected, insp_bytes, used_kw = find_pro_inspiration(seen_urls)
+    selected, insp_bytes, used_kw, layout_summary = find_pro_inspiration(seen_urls)
     if not selected or not insp_bytes:
         print("No valid inspiration image found.")
         return
 
     prompt = f"""
-أنت مدير إبداعي خبير في إعلانات تطبيقات الفنتك والشركات الكبرى، وتتقن الإملاء العربي الصحيح 100%.
+أنت مدير فني ومصمم جرافيك عالمي (بمستوى Apple و Stripe و Dribbble Top Shots) ومتخصص في إعلانات تطبيقات الفنتك باستخدام Tailwind CSS.
+
 معلومات التطبيق وشروطه الصارمة:
 {app_profile}
 
@@ -812,46 +600,66 @@ def run_image_job(app_profile, images_catalog, history):
 قائمة صور التطبيق المتوفرة في مجلد assets:
 {images_catalog}
 
-انظر إلى الصورة الإلهامية المرفقة واستلهم منها الأجواء اللونية فقط (بدون أشخاص أو أرواح نهائياً)، ثم أعد لي JSON صالح 100% بهذه الحقول بالضبط:
+تحليل الصورة الإلهامية المرفقة: {layout_summary}
+
+مهمتك الآن:
+انظر جيداً إلى **الصورة الإلهامية المرفقة** وقلّد **فعلياً تركيبتها البصرية وتوزيع عناصرها ومزاجها اللوني (فاتح نظيف أم داكن فخم، شبكة Bento Grid أم جوالين متداخلين أم تقسيم قطري أم بطاقات عائمة)**، لكن طوّعها بالكامل لهوية تطبيق **(أمان الديون)** (#062343 كحلي داكن، فضي، أبيض نظيف، أخضر زمردي #10b981، أحمر قرمزي #dc2626) وبدون أي أشخاص أو وجوه أو أيدي أو أرواح نهائياً!
+
+أعد لي الرد مقسّماً بالضبط بهذه العلامات الأربع (بدون أي كلام خارجها):
+
+===META_JSON===
 {{
-  "theme": "اختر واحداً فقط بناءً على مزاج الصورة الإلهامية: dark_luxury_navy أو clean_corporate_light أو emerald_trust_fintech أو crimson_alert_modern",
-  "selected_screen": "اختر المسار الأدق لميزة اليوم من قائمة screens/... الموجودة أعلاه",
-  "selected_element": "اختر مساراً واحداً من elements/... ليناسب ميزة اليوم أو اتركه فارغاً",
-  "brand_icon": "whatsapp إذا الميزة تتعلق بالواتساب أو android لغير ذلك",
-  "badge_text": "وسم عربي قصير جداً من 2 إلى 4 كلمات",
-  "headline": "عنوان عربي رئيسي قوي جداً وجذاب من 4 إلى 7 كلمات يبرز ميزة اليوم بدون أخطاء إملائية",
-  "subheadline": "سطر فرعي عربي واضح من 8 إلى 14 كلمة يشرح الفائدة للتاجر",
-  "metric_number": "رقم أو قيمة قوية قصيرة مثل (30 يوماً) أو (ثانيتين) أو (0 أخطاء)",
-  "metric_label": "وصف قصير جداً للقيمة من 2-3 كلمات",
-  "before_text": "معاناة التاجر بالدفتر الورقي في 6 كلمات كحد أقصى",
-  "after_text": "الحل مع أمان الديون في 6 كلمات كحد أقصى",
-  "feature_pills": [
-    {{"icon": "shield-check أو file-text أو bell أو message-circle أو cloud أو zap", "text": "ميزة قصيرة (2-4 كلمات)"}},
-    {{"icon": "أيقونة lucide ثانية", "text": "ميزة قصيرة ثانية (2-4 كلمات)"}},
-    {{"icon": "أيقونة lucide ثالثة", "text": "ميزة قصيرة ثالثة (2-4 كلمات)"}}
-  ],
-  "cta_text": "جرّبه مجاناً 30 يوماً — debtaman.com",
-  "ad_copy": "نص إعلاني عربي قصير وقوي جداً (3 أسطر فقط، بحد أقصى 320 حرفاً لأن الروابط الرسمية ستُضاف تلقائياً أسفله!) بلمسة يمنية حضرمية قريبة ومهنية وإملاء عربي سليم 100% يركز على ميزة اليوم ويذكر التجربة المجانية 30 يوماً بدون تكرار الروابط",
-  "flow_prompt": "برومبت عربي كامل وجاهز للنسخ لأداة التصميم بالذكاء الاصطناعي (Flow) يبدأ بـ: صمّم إعلاناً احترافياً لتطبيق (أمان الديون) بالاعتماد على الصورة الأولى كمرجع للستايل العام والتوزيع والإضاءة فقط مع تجاهل نصوصها وإزالة أي أشخاص أو أيدي إن وجدت، واستخدم صور واجهات التطبيق المرفقة وشعار الدرع المرفق، ويحدد الألوان (#062343 والفضي والأخضر والأحمر) والنصوص العربية الواضحة وميزة اليوم ورابط debtaman.com، جرافيك عصري نظيف بدون أي أشخاص أو أرواح نهائياً."
+  "selected_screen_1": "أفضل شاشة رئيسية من قائمة screens/... لميزة اليوم",
+  "selected_screen_2": "شاشة ثانية مكملة من قائمة screens/... أو اتركها فارغة",
+  "selected_element": "أفضل بطاقة مقتطعة من elements/... أو اتركها فارغة",
+  "headline": "عنوان عربي قوي من 4 إلى 7 كلمات بإملاء سليم 100%",
+  "subheadline": "سطر فرعي عربي واضح من 8 إلى 14 كلمة",
+  "ad_copy": "نص إعلاني عربي قصير وقوي (3 أسطر فقط بحد أقصى 320 حرفاً لأن الروابط الرسمية ستضاف أسفله تلقائياً) بلمسة يمنية حضرمية قريبة ومهنية وإملاء عربي سليم 100% يركز على ميزة اليوم والتجربة المجانية 30 يوماً بدون تكرار الروابط",
+  "flow_prompt": "برومبت عربي كامل وجاهز للنسخ لأداة التصميم بالذكاء الاصطناعي (Flow) يبدأ بـ: صمّم إعلاناً احترافياً لتطبيق (أمان الديون) بالاعتماد على الصورة الأولى كمرجع للستايل العام والتوزيع والإضاءة فقط مع تجاهل نصوصها وإزالة أي أشخاص إن وجدوا، واستخدم صور واجهات التطبيق المرفقة وشعار الدرع المرفق، ويحدد الألوان والنصوص العربية وميزة اليوم ورابط debtaman.com بدون أي أشخاص أو أرواح."
 }}
+
+===HTML_IG===
+اكتب هنا كود HTML واحد باستخدام Tailwind CSS فقط (داخل `<div class="w-full h-full ...">...</div>`) لمقاس إنستقرام **1080×1350** يحاكي فعلياً توزيع ومزاج الصورة الإلهامية!
+قواعد صارمة جداً لجمال التصميم وعدم القص:
+1. استخدم بالضبط هذه الرموز للصور: `{{{{LOGO}}}}` للشعار، و `{{{{SCREEN_1}}}}` داخل `<div class="iphone-frame"><img src="{{{{SCREEN_1}}}}" class="iphone-screen ..." /></div>` (يمكنك إضافة `{{{{SCREEN_2}}}}` كجوال ثانٍ مائل إذا الصورة الإلهامية فيها شاشتين، و `{{{{ELEMENT}}}}` بكلاس `floating-ui` كبطاقة طائرة!).
+2. يمكنك استخدام أيقونات Lucide هكذا `<i data-lucide="shield-check" class="w-6 h-6"></i>` وأيقونات واتساب/أندرويد الرسمية من `https://cdn.simpleicons.org/whatsapp/25D366` أو `https://cdn.simpleicons.org/android/3DDC84`.
+3. حافظ على هوامش داخلية مريحة (`p-12`) ولا تجعل أي نص أو عنصر يخرج خارج حدود 1080×1350!
+4. اجعل الخط العربي ضخماً وجريئاً وواضحاً، وأبرز شعار واسم **أمان الديون** + دعوة واضحة **"جرّبه مجاناً 30 يوماً"** + **`debtaman.com`** (ممنوع ذكر Google Play أو App Store).
+5. ممنوع أي صور خارجية من الإنترنت إلا أيقونات simpleicons.
+
+===HTML_FB===
+نفس روح وتصميم الإعلان الإبداعي أعلاه لكن موزّعاً أفقياً باحترافية لمقاس فيسبوك **1200×630** (`<div class="w-full h-full ...">...</div>`) بهوامش مريحة (`p-9`) وبدون أي قص للعناصر.
+
+===HTML_WA===
+نفس روح وتصميم الإعلان الإبداعي أعلاه لكن موزّعاً عمودياً فخماً لمقاس حالة واتساب **1080×1920** (`<div class="w-full h-full ...">...</div>`) بهوامش علوية وسفلية مريحة (`p-14`) ليظهر كتصميم ستوري/حالة احترافي كامل الشاشة.
 """
 
-    raw = call_gemini(
+    raw_response = call_gemini(
         [types.Part.from_bytes(data=insp_bytes, mime_type="image/jpeg"), prompt],
-        expect_json=True,
+        expect_json=False,
     )
-    design = parse_json_safely(raw)
+
+    meta_raw = extract_section(raw_response, "===META_JSON===", ["===HTML_IG===", "===HTML_FB===", "===HTML_WA==="])
+    meta = parse_json_safely(meta_raw)
+
+    html_map = {
+        "instagram": extract_section(raw_response, "===HTML_IG===", ["===HTML_FB===", "===HTML_WA==="]),
+        "facebook": extract_section(raw_response, "===HTML_FB===", ["===HTML_WA==="]),
+        "whatsapp": extract_section(raw_response, "===HTML_WA===", []),
+    }
 
     ad_id = f"ad_{int(datetime.now(timezone.utc).timestamp())}"
     logo_path = resolve_asset_path("logo.png", "logo.png")
-    screen_path = resolve_asset_path(design.get("selected_screen"), feature["default_screen"])
-    element_path = resolve_asset_path(design.get("selected_element"), feature.get("default_element")) if design.get("selected_element") != "" else None
+    screen1_path = resolve_asset_path(meta.get("selected_screen_1"), feature["default_screen"])
+    screen2_path = resolve_asset_path(meta.get("selected_screen_2"), feature.get("second_screen"))
+    element_path = resolve_asset_path(meta.get("selected_element"), feature.get("default_element")) if meta.get("selected_element") != "" else None
 
     logo_uri = image_to_data_uri(logo_path, auto_trim=False)
-    screen_uri = image_to_data_uri(screen_path, auto_trim=False)
+    screen1_uri = image_to_data_uri(screen1_path, auto_trim=False)
+    screen2_uri = image_to_data_uri(screen2_path, auto_trim=False) if screen2_path else ""
     element_uri = image_to_data_uri(element_path, auto_trim=True) if element_path else ""
 
-    generated_paths = render_all_formats(ad_id, layout_variant, design, logo_uri, screen_uri, element_uri)
+    generated_paths = render_all_formats(ad_id, html_map, meta, logo_uri, screen1_uri, screen2_uri, element_uri)
 
     insp_local_rel = f"generated/{ad_id}/inspiration.jpg"
     with open(os.path.join("docs", insp_local_rel), "wb") as f:
@@ -867,7 +675,7 @@ def run_image_job(app_profile, images_catalog, history):
     with open(main_img_path, "rb") as f:
         main_img_bytes = f.read()
 
-    short_copy = design.get("ad_copy", "").strip()
+    short_copy = meta.get("ad_copy", "").strip()
     full_ad_copy = f"{short_copy}\n\n{AD_FOOTER}"
     our_caption = build_telegram_caption(short_copy)
 
@@ -891,23 +699,22 @@ def run_image_job(app_profile, images_catalog, history):
         "type": "image",
         "feature_id": feature["id"],
         "feature_name": feature["name"],
-        "layout": layout_variant,
-        "title": design.get("headline", feature["name"]),
+        "title": meta.get("headline", feature["name"]),
         "keyword": used_kw,
         "image_url": selected.get("image"),
         "inspiration_local": insp_local_rel,
         "source_url": selected.get("url") or selected.get("image"),
-        "prompt": design.get("flow_prompt", ""),
+        "prompt": meta.get("flow_prompt", ""),
         "ad_copy": full_ad_copy,
         "generated": generated_paths,
     }
     history.insert(0, entry)
     save_json(HISTORY_FILE, history)
-    print(f"Ad {ad_id} ({layout_variant}) generated and sent successfully!")
+    print(f"Agency-grade Ad {ad_id} generated and sent successfully!")
 
 
 def run_video_job(app_profile, keywords, history):
-    feature, _, step_num, total_features = pick_next_feature()
+    feature, step_num, total_features = pick_next_feature()
     seen_urls = {item.get("source_url") for item in history}
     random.shuffle(keywords)
 
