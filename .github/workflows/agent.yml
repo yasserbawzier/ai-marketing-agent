@@ -1,0 +1,59 @@
+name: AI Marketing Agent
+
+on:
+  schedule:
+    # 9:00 AM توقيت اليمن (06:00 UTC) - صورة الصباح
+    - cron: '0 6 * * *'
+    # 6:00 PM توقيت اليمن (15:00 UTC) - صورة وفيديو المساء
+    - cron: '0 15 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'نوع البحث المطلوب'
+        required: true
+        default: 'image'
+        type: choice
+        options:
+          - image
+          - video
+          - both
+
+permissions:
+  contents: write
+
+jobs:
+  run-agent:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Marketing Agent
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+            python agent.py "${{ github.event.inputs.mode }}"
+          elif [ "${{ github.event.schedule }}" == "0 15 * * *" ]; then
+            python agent.py both
+          else
+            python agent.py image
+          fi
+
+      - name: Save history to repository
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "AI Marketing Agent"
+          git add docs/history.json
+          git diff --staged --quiet || git commit -m "New marketing ad saved"
+          git push
