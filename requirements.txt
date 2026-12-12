@@ -1,5 +1,4 @@
 google-genai
-meta-ads-collector
 ddgs
 requests
 Pillow
