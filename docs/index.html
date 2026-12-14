@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>أمان الديون — لوحة الإعلانات الذكية</title>
+  <title>أمان الديون — لوحة الإلهام والبرومبتات الإعلانية</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --navy: #062343;
+      --navy: #062038;
       --navy-dark: #031326;
-      --card: #0c2c52;
+      --card: #0a2845;
       --border: rgba(255,255,255,0.12);
-      --green: #10b981;
+      --green: #00A884;
+      --glow: #2EE6B8;
       --red: #ef4444;
       --text: #f8fafc;
       --muted: #94a3b8;
@@ -24,20 +25,19 @@
       min-height: 100vh;
       padding: 24px 16px 60px;
     }
-    .container { max-width: 1200px; margin: 0 auto; }
+    .container { max-width: 1240px; margin: 0 auto; }
     .topbar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 16px; background: rgba(255,255,255,0.06); border: 1px solid var(--border);
       padding: 18px 24px; border-radius: 20px; margin-bottom: 24px;
     }
-    .brand { display: flex; align-items: center; gap: 14px; }
     .brand h1 { font-size: 24px; font-weight: 900; }
     .brand p { font-size: 13px; color: var(--muted); }
     .actions { display: flex; flex-wrap: wrap; gap: 10px; }
     .btn {
       display: inline-flex; align-items: center; gap: 8px;
-      padding: 10px 18px; border-radius: 12px; font-family: inherit;
-      font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none;
+      padding: 10px 16px; border-radius: 12px; font-family: inherit;
+      font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none;
       border: 1px solid var(--border); transition: 0.2s;
     }
     .btn-primary { background: var(--green); color: #fff; border: none; }
@@ -52,44 +52,45 @@
       background: rgba(255,255,255,0.07); color: var(--muted); border: 1px solid var(--border);
       padding: 8px 18px; border-radius: 999px; cursor: pointer; font-family: inherit; font-weight: 700;
     }
-    .tab.active { background: #fff; color: var(--navy); }
+    .tab.active { background: var(--glow); color: var(--navy-dark); border-color: var(--glow); }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
       gap: 20px;
     }
     .card {
-      background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05); border: 1px solid var(--border);
       border-radius: 20px; overflow: hidden; display: flex; flex-direction: column;
       transition: transform 0.2s, border-color 0.2s; cursor: pointer;
     }
-    .card:hover { transform: translateY(-4px); border-color: rgba(16,185,129,0.6); }
-    .card-img-wrap { position: relative; height: 240px; background: #020c18; overflow: hidden; }
+    .card:hover { transform: translateY(-4px); border-color: rgba(46,230,184,0.6); }
+    .card-img-wrap { position: relative; height: 230px; background: #020c18; overflow: hidden; }
     .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
     .badge {
-      position: absolute; top: 12px; right: 12px; background: rgba(6,35,67,0.9);
-      color: #6ee7b7; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
-      border: 1px solid rgba(110,231,183,0.3);
+      position: absolute; top: 12px; right: 12px; background: rgba(6,32,56,0.92);
+      color: var(--glow); padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      border: 1px solid rgba(46,230,184,0.35);
     }
     .card-del-icon {
-      position: absolute; top: 12px; left: 12px; background: rgba(15, 23, 42, 0.85);
-      color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45);
+      position: absolute; top: 12px; left: 12px; background: rgba(15, 23, 42, 0.88);
+      color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.5);
       width: 36px; height: 36px; border-radius: 10px; font-size: 16px;
       cursor: pointer; display: flex; align-items: center; justify-content: center;
       transition: 0.2s; z-index: 5;
     }
     .card-del-icon:hover { background: var(--red); color: #fff; transform: scale(1.06); }
     .card-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
-    .card-meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
+    .card-meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
     .card-title { font-size: 16px; font-weight: 800; line-height: 1.4; }
+    .mini-label { font-size: 11px; font-weight: 800; color: var(--glow); margin-bottom: 4px; }
     .prompt-box {
-      background: rgba(0,0,0,0.28); border: 1px solid var(--border);
-      padding: 10px 12px; border-radius: 12px; font-size: 13px; color: #e2e8f0;
-      line-height: 1.6; max-height: 95px; overflow: hidden;
+      background: rgba(0,0,0,0.3); border: 1px solid var(--border);
+      padding: 10px 12px; border-radius: 12px; font-size: 12.5px; color: #e2e8f0;
+      line-height: 1.55; max-height: 82px; overflow: hidden;
     }
-    .card-footer { display: flex; gap: 8px; margin-top: auto; padding-top: 6px; }
-    .card-footer button { flex: 1; justify-content: center; font-size: 13px; padding: 8px 10px; }
+    .card-footer { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; flex-wrap: wrap; }
+    .card-footer .btn { flex: 1; justify-content: center; padding: 8px 10px; font-size: 12px; }
 
     /* Modal */
     .modal-backdrop {
@@ -100,27 +101,21 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       background: #08203c; border: 1px solid var(--border); border-radius: 24px;
-      max-width: 1000px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 26px;
+      max-width: 920px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 26px;
     }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; gap: 12px; }
     .close-btn {
       background: rgba(255,255,255,0.1); color: #fff; border: none;
       width: 38px; height: 38px; border-radius: 50%; font-size: 20px; cursor: pointer;
     }
-    .section-title { font-size: 16px; font-weight: 800; color: #6ee7b7; margin: 18px 0 10px; }
+    .section-title { font-size: 15px; font-weight: 800; color: var(--glow); margin: 18px 0 8px; }
     .copy-box {
-      background: rgba(0,0,0,0.3); border: 1px solid var(--border);
-      padding: 14px; border-radius: 14px; white-space: pre-wrap; line-height: 1.8; font-size: 14px;
+      background: rgba(0,0,0,0.32); border: 1px solid var(--border);
+      padding: 14px; border-radius: 14px; white-space: pre-wrap; line-height: 1.75; font-size: 13.5px;
     }
-    .gen-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;
-    }
-    .gen-item {
-      background: rgba(255,255,255,0.05); border: 1px solid var(--border);
-      border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px;
-    }
-    .gen-item img {
-      width: 100%; max-height: 360px; object-fit: contain; border-radius: 10px; background: #020c18;
+    .insp-preview {
+      width: 100%; max-height: 440px; object-fit: contain; border-radius: 16px;
+      background: #020c18; border: 1px solid var(--border);
     }
     .toast {
       position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
@@ -133,13 +128,11 @@
   <div class="container">
     <div class="topbar">
       <div class="brand">
-        <div>
-          <h1>🛡️ لوحة إعلانات أمان الديون</h1>
-          <p id="stats">جاري تحميل الأرشيف...</p>
-        </div>
+        <h1>🛡️ أمان الديون — لوحة الإلهام والبرومبتات</h1>
+        <p id="stats">جاري تحميل الأرشيف...</p>
       </div>
       <div class="actions">
-        <a class="btn btn-primary" target="_blank" href="https://github.com/yasserbawzier/ai-marketing-agent/actions/workflows/agent.yml">🔍 بحث وتصميم إعلان الآن</a>
+        <a class="btn btn-primary" target="_blank" href="https://github.com/yasserbawzier/ai-marketing-agent/actions/workflows/agent.yml">🔍 جلب إلهامات جديدة الآن</a>
         <a class="btn btn-ghost" target="_blank" href="https://github.com/yasserbawzier/ai-marketing-agent/edit/main/my_app.txt">✏️ تعديل ملف التطبيق</a>
         <button class="btn btn-ghost" id="ghTokenBtn" onclick="configureGitHubToken()">🔑 ربط GitHub للحذف</button>
       </div>
@@ -147,8 +140,8 @@
 
     <div class="filters">
       <button class="tab active" onclick="setFilter('all', this)">الكل</button>
-      <button class="tab" onclick="setFilter('image', this)">🎨 صور إعلانية</button>
-      <button class="tab" onclick="setFilter('video', this)">🎬 فيديوهات</button>
+      <button class="tab" onclick="setFilter('image', this)">🎨 صور إلهامية (5/يوم)</button>
+      <button class="tab" onclick="setFilter('video', this)">🎬 فيديوهات إلهامية (2/يوم)</button>
     </div>
 
     <div class="grid" id="grid"></div>
@@ -162,25 +155,25 @@
           <p id="mFeature" style="font-size:13px; color:#94a3b8;"></p>
         </div>
         <div style="display:flex; gap:8px; align-items:center;">
-          <button class="btn btn-danger" style="padding:8px 14px; font-size:13px;" onclick="deleteDesign(currentItem.id)">🗑️ حذف التصميم</button>
+          <button class="btn btn-danger" onclick="deleteDesign(currentItem.id)">🗑️ حذف</button>
           <button class="close-btn" onclick="closeModal()">✕</button>
         </div>
       </div>
 
-      <div id="mGenSection">
-        <div class="section-title">✨ صورة الإلهام والتصاميم التي أنشأها الإيجنت لتطبيقك:</div>
-        <div class="gen-grid" id="mGenGrid"></div>
+      <div id="mMediaWrap">
+        <div class="section-title">🎯 المرجع الإلهامي:</div>
+        <img id="mImage" class="insp-preview" src="" alt="صورة الإلهام">
       </div>
 
-      <div class="section-title">📢 النص الإعلاني الجاهز للنشر:</div>
-      <div class="copy-box" id="mAdCopy"></div>
-      <button class="btn btn-primary" style="margin-top:10px;" onclick="copyText(currentItem.ad_copy)">📋 نسخ النص الإعلاني</button>
-
-      <div class="section-title">🤖 البرومبت / السكريبت الكامل (للاستخدام في Flow أو المونتاج):</div>
+      <div class="section-title">🤖 برومبت التعديل الخاص بنا:</div>
       <div class="copy-box" id="mPrompt"></div>
+      <button class="btn btn-primary" style="margin-top:10px;" onclick="copyText(currentItem.prompt)">📋 نسخ البرومبت</button>
+
+      <div class="section-title">📢 النص الإعلاني الجاهز:</div>
+      <div class="copy-box" id="mAdCopy"></div>
       <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;">
-        <button class="btn btn-ghost" onclick="copyText(currentItem.prompt)">📋 نسخ البرومبت</button>
-        <a id="mSource" class="btn btn-ghost" target="_blank">🔗 فتح المصدر الأصلي</a>
+        <button class="btn btn-primary" onclick="copyText(currentItem.ad_copy)">📋 نسخ النص الإعلاني</button>
+        <a id="mSource" class="btn btn-ghost" target="_blank">🔗 فتح المصدر الأصلي / الفيديو</a>
       </div>
     </div>
   </div>
@@ -199,23 +192,23 @@
     function updateTokenBtn() {
       const btn = document.getElementById('ghTokenBtn');
       const hasToken = !!localStorage.getItem(TOKEN_KEY);
-      btn.textContent = hasToken ? '✅ GitHub مربوط (تغيير/فصل)' : '🔑 ربط GitHub للحذف';
+      btn.textContent = hasToken ? '✅ GitHub مربوط' : '🔑 ربط GitHub للحذف';
     }
 
     function configureGitHubToken() {
       const existing = localStorage.getItem(TOKEN_KEY) || '';
       const msg = existing
         ? 'أدخل GitHub Personal Access Token الجديد (أو اتركه فارغاً لإلغاء الربط):'
-        : 'لتفعيل الحذف الدائم من GitHub Pages، الصق GitHub Personal Access Token (بصلاحية Contents: Read & Write على ai-marketing-agent) — يُحفظ في متصفحك فقط:';
+        : 'لتفعيل الحذف الدائم من GitHub Pages، الصق GitHub Personal Access Token (بصلاحية Contents: Read & Write على ai-marketing-agent):';
       const val = prompt(msg, '');
       if (val === null) return;
       const trimmed = val.trim();
       if (!trimmed) {
         localStorage.removeItem(TOKEN_KEY);
-        showToast('تم فصل مفتاح GitHub من المتصفح');
+        showToast('تم فصل مفتاح GitHub');
       } else {
         localStorage.setItem(TOKEN_KEY, trimmed);
-        showToast('تم حفظ مفتاح GitHub بنجاح ✅');
+        showToast('تم حفظ مفتاح GitHub ✅');
       }
       updateTokenBtn();
     }
@@ -223,7 +216,7 @@
     function showToast(msg = 'تم النسخ بنجاح ✅', isError = false) {
       const t = document.getElementById('toast');
       t.textContent = msg;
-      t.style.background = isError ? '#ef4444' : '#10b981';
+      t.style.background = isError ? '#ef4444' : '#00A884';
       t.style.display = 'block';
       setTimeout(() => t.style.display = 'none', 2800);
     }
@@ -255,10 +248,7 @@
 
     async function deleteGitHubFile(token, repoPath, commitMsg) {
       const url = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${repoPath}`;
-      const headers = {
-        Authorization: `Bearer ${token}`,
-        Accept: 'application/vnd.github+json',
-      };
+      const headers = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' };
       const getRes = await fetch(url, { headers });
       if (!getRes.ok) return;
       const meta = await getRes.json();
@@ -272,10 +262,7 @@
     async function deleteDesign(itemId) {
       const item = allItems.find(x => x.id === itemId);
       if (!item) return;
-
-      if (!confirm(`هل أنت متأكد من حذف التصميم «${item.title || item.id}» نهائياً من الأرشيف؟`)) {
-        return;
-      }
+      if (!confirm(`هل أنت متأكد من حذف «${item.title || item.id}» نهائياً؟`)) return;
 
       let token = localStorage.getItem(TOKEN_KEY);
       if (!token) {
@@ -284,20 +271,13 @@
         if (!token) return;
       }
 
-      showToast('جاري حذف التصميم من الأرشيف...');
-
+      showToast('جاري الحذف من GitHub...');
       try {
         const histUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/docs/history.json`;
-        const headers = {
-          Authorization: `Bearer ${token}`,
-          Accept: 'application/vnd.github+json',
-        };
-
+        const headers = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' };
         const getRes = await fetch(histUrl, { headers });
-        if (!getRes.ok) {
-          const errText = await getRes.text();
-          throw new Error(`فشل قراءة history.json (${getRes.status}): ${errText.slice(0, 120)}`);
-        }
+        if (!getRes.ok) throw new Error('فشل قراءة history.json');
+
         const fileData = await getRes.json();
         const remoteList = JSON.parse(fromBase64Utf8(fileData.content));
         const updatedList = remoteList.filter(x => x.id !== itemId);
@@ -306,86 +286,53 @@
           method: 'PUT',
           headers: { ...headers, 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            message: `Delete design ${itemId} from dashboard`,
+            message: `Delete item ${itemId} from dashboard`,
             content: toBase64Utf8(JSON.stringify(updatedList, null, 2)),
             sha: fileData.sha,
           }),
         });
+        if (!putRes.ok) throw new Error('فشل تحديث history.json');
 
-        if (!putRes.ok) {
-          const errText = await putRes.text();
-          throw new Error(`فشل تحديث history.json (${putRes.status}): ${errText.slice(0, 120)}`);
-        }
-
-        // حذف ملفات الصور المرتبطة بالتصميم لتوفير المساحة (إن وُجدت)
         const filesToDelete = new Set();
         const gen = item.generated || {};
         Object.values(gen).forEach(rel => { if (rel) filesToDelete.add(`docs/${rel}`); });
         if (item.inspiration_local) filesToDelete.add(`docs/${item.inspiration_local}`);
+        if (item.image_url) filesToDelete.add(`docs/${item.image_url}`);
 
         for (const repoPath of filesToDelete) {
-          try {
-            await deleteGitHubFile(token, repoPath, `Cleanup deleted design asset ${itemId}`);
-          } catch (_) {}
+          try { await deleteGitHubFile(token, repoPath, `Cleanup deleted asset ${itemId}`); } catch (_) {}
         }
 
         allItems = allItems.filter(x => x.id !== itemId);
         closeModal();
         render();
-        document.getElementById('stats').textContent = `إجمالي الأفكار المحفوظة: ${allItems.length}`;
-        showToast('تم حذف التصميم نهائياً من GitHub ✅');
+        document.getElementById('stats').textContent = `إجمالي الإلهامات المحفوظة: ${allItems.length}`;
+        showToast('تم الحذف نهائياً ✅');
       } catch (err) {
         console.error(err);
-        showToast(`تعذّر الحذف: تأكد من صلاحية مفتاح GitHub`, true);
+        showToast('تعذّر الحذف: تأكد من صلاحية مفتاح GitHub', true);
       }
     }
 
     function openModal(item) {
       currentItem = item;
-      document.getElementById('mTitle').textContent = item.title || 'تفاصيل الإعلان';
-      document.getElementById('mFeature').textContent = `🎯 الميزة: ${item.feature_name || 'عام'} • ${item.date || ''}`;
-      document.getElementById('mAdCopy').textContent = item.ad_copy || item.analysis || 'لا يوجد نص إعلاني.';
-      document.getElementById('mPrompt').textContent = item.prompt || 'لا يوجد برومبت.';
-      document.getElementById('mSource').href = item.source_url || '#';
+      document.getElementById('mTitle').textContent = item.title || 'تفاصيل الإلهام';
+      const angle = item.ad_angle ? `${item.ad_angle} • ` : '';
+      document.getElementById('mFeature').textContent = `${angle}🎯 ${item.feature_name || 'عام'} • ${item.date || ''}`;
 
-      const genGrid = document.getElementById('mGenGrid');
-      const genSection = document.getElementById('mGenSection');
-      genGrid.innerHTML = '';
-      const gen = item.generated || {};
-
-      // عرض صورة الإلهام الأصلية أولاً إذا كانت مستقلة عن التصميم
-      if (item.inspiration_local && item.inspiration_local !== gen.instagram) {
-        const inspDiv = document.createElement('div');
-        inspDiv.className = 'gen-item';
-        inspDiv.innerHTML = `
-          <div style="font-weight:800; font-size:14px; color:#fbbf24;">🎯 صورة الإلهام المرجعية</div>
-          <img src="${item.inspiration_local}" alt="صورة الإلهام">
-          <a class="btn btn-ghost" style="justify-content:center;" href="${item.source_url || item.inspiration_local}" target="_blank">🔗 عرض المصدر</a>
-        `;
-        genGrid.appendChild(inspDiv);
-      }
-
-      const labels = {
-        instagram: '📸 بوست إنستقرام (1080×1350)',
-        facebook: '📘 منشور فيسبوك (1200×630)',
-        whatsapp: '📱 حالة واتساب (1080×1920)'
-      };
-      const keys = Object.keys(labels).filter(k => gen[k]);
-      if (keys.length > 0 || genGrid.children.length > 0) {
-        genSection.style.display = 'block';
-        keys.forEach(k => {
-          const div = document.createElement('div');
-          div.className = 'gen-item';
-          div.innerHTML = `
-            <div style="font-weight:800; font-size:14px;">${labels[k]}</div>
-            <img src="${gen[k]}" alt="${labels[k]}">
-            <a class="btn btn-primary" style="justify-content:center;" href="${gen[k]}" download="${item.id}_${k}.png">⬇️ تحميل الصورة</a>
-          `;
-          genGrid.appendChild(div);
-        });
+      const imgSrc = item.inspiration_local || item.image_url || '';
+      const mediaWrap = document.getElementById('mMediaWrap');
+      const mImage = document.getElementById('mImage');
+      if (imgSrc) {
+        mImage.src = imgSrc;
+        mediaWrap.style.display = 'block';
       } else {
-        genSection.style.display = 'none';
+        mediaWrap.style.display = 'none';
       }
+
+      document.getElementById('mPrompt').textContent = item.prompt || 'لا يوجد برومبت.';
+      document.getElementById('mAdCopy').textContent = item.ad_copy || item.analysis || 'لا يوجد نص إعلاني.';
+      document.getElementById('mSource').href = item.source_url || '#';
       document.getElementById('modalBackdrop').classList.add('open');
     }
 
@@ -393,32 +340,45 @@
       document.getElementById('modalBackdrop').classList.remove('open');
     }
 
+    function esc(s) {
+      return (s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
     function render() {
       const grid = document.getElementById('grid');
       const items = allItems.filter(i => currentFilter === 'all' || i.type === currentFilter);
       if (!items.length) {
-        grid.innerHTML = '<p style="color:#94a3b8;">لا توجد إعلانات محفوظة بعد. اضغط زر "بحث وتصميم إعلان الآن"!</p>';
+        grid.innerHTML = '<p style="color:#94a3b8;">لا توجد عناصر محفوظة بعد.</p>';
         return;
       }
       grid.innerHTML = '';
       items.forEach(item => {
-        const imgSrc = item.image_url || item.inspiration_local || '';
+        const imgSrc = item.inspiration_local || item.image_url || '';
         const card = document.createElement('div');
         card.className = 'card';
         card.onclick = () => openModal(item);
+        const typeBadge = item.type === 'video' ? '🎬 فيديو إلهامي' : '🎨 صورة إلهامية';
         card.innerHTML = `
           <div class="card-img-wrap">
-            <img src="${imgSrc}" alt="Design" onerror="this.style.opacity=0.2">
-            <div class="badge">${item.type === 'video' ? '🎬 فيديو' : '🎨 ' + (item.feature_name || 'إعلان')}</div>
-            <button class="card-del-icon" title="حذف التصميم نهائياً" onclick="event.stopPropagation(); deleteDesign('${item.id}')">🗑️</button>
+            <img src="${esc(imgSrc)}" alt="Inspiration" onerror="this.style.opacity=0.15">
+            <div class="badge">${typeBadge}</div>
+            <button class="card-del-icon" title="حذف نهائياً" onclick="event.stopPropagation(); deleteDesign('${esc(item.id)}')">🗑️</button>
           </div>
           <div class="card-body">
-            <div class="card-meta"><span>${item.style_name || 'تصميم إعلاني'}</span><span>${item.date || ''}</span></div>
-            <div class="card-title">${item.title || 'فكرة إعلانية'}</div>
-            <div class="prompt-box">${(item.prompt || '').slice(0, 180)}...</div>
+            <div class="card-meta"><span>${esc(item.ad_angle || item.style_name || 'إعلان تطبيق')}</span><span>${esc(item.date || '')}</span></div>
+            <div class="card-title">${esc(item.title || 'فكرة إعلانية')}</div>
+            <div>
+              <div class="mini-label">🤖 برومبت التعديل الخاص بنا:</div>
+              <div class="prompt-box">${esc((item.prompt || '').slice(0, 150))}...</div>
+            </div>
+            <div>
+              <div class="mini-label">📢 النص الإعلاني:</div>
+              <div class="prompt-box">${esc((item.ad_copy || '').slice(0, 140))}...</div>
+            </div>
             <div class="card-footer">
-              <button class="btn btn-primary" onclick="event.stopPropagation(); openModal(allItems.find(x=>x.id==='${item.id}'))">✨ عرض تصاميمنا</button>
-              <button class="btn btn-ghost" onclick="event.stopPropagation(); copyText(allItems.find(x=>x.id==='${item.id}').prompt)">📋 نسخ البرومبت</button>
+              <button class="btn btn-primary" onclick="event.stopPropagation(); copyText(allItems.find(x=>x.id==='${esc(item.id)}').prompt)">📋 نسخ البرومبت</button>
+              <button class="btn btn-ghost" onclick="event.stopPropagation(); copyText(allItems.find(x=>x.id==='${esc(item.id)}').ad_copy)">📢 نسخ النص</button>
+              <button class="btn btn-danger" style="flex:0 0 auto;" onclick="event.stopPropagation(); deleteDesign('${esc(item.id)}')">🗑️</button>
             </div>
           </div>
         `;
@@ -439,7 +399,7 @@
           const st = await stateRes.json();
           stateInfo = ` • دورة المميزات: ${(st.used_features || []).length}/${st.total_features || 10}`;
         }
-        document.getElementById('stats').textContent = `إجمالي الأفكار المحفوظة: ${allItems.length}${stateInfo}`;
+        document.getElementById('stats').textContent = `إجمالي الإلهامات المحفوظة: ${allItems.length}${stateInfo}`;
       } catch (e) {
         document.getElementById('stats').textContent = 'لم يتم تشغيل الإيجنت بعد.';
       }
