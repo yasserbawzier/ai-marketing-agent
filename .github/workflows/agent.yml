@@ -2,21 +2,18 @@ name: AI Marketing Agent
 
 on:
   schedule:
-    # 9:00 AM توقيت اليمن (06:00 UTC) - صورة الصباح
     - cron: '0 6 * * *'
-    # 6:00 PM توقيت اليمن (15:00 UTC) - صورة وفيديو المساء
-    - cron: '0 15 * * *'
   workflow_dispatch:
     inputs:
       mode:
         description: 'نوع البحث المطلوب'
         required: true
-        default: 'image'
+        default: 'both'
         type: choice
         options:
+          - both
           - image
           - video
-          - both
 
 permissions:
   contents: write
@@ -33,29 +30,28 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install dependencies & Playwright Chromium
+      - name: Install dependencies
         run: |
           pip install -r requirements.txt
-          playwright install chromium --with-deps
 
       - name: Run Marketing Agent
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DAILY_IMAGES_COUNT: '5'
+          DAILY_VIDEOS_COUNT: '2'
         run: |
           if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
             python agent.py "${{ github.event.inputs.mode }}"
-          elif [ "${{ github.event.schedule }}" == "0 15 * * *" ]; then
-            python agent.py both
           else
-            python agent.py image
+            python agent.py both
           fi
 
-      - name: Save generated ads & history to repository
+      - name: Save inspirations & history to repository
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "AI Marketing Agent"
           git add docs/
-          git diff --staged --quiet || git commit -m "New ad designs generated"
+          git diff --staged --quiet || git commit -m "Daily app ad inspirations (5 images + 2 videos)"
           git push
