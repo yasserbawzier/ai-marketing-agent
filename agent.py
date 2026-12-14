@@ -44,8 +44,11 @@ https://wa.me/967736664065
 736664065"""
 
 GEMINI_MODELS = [
+    "gemini-3.6-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-3.5-flash",
+    "gemini-3.1-flash-lite",
     "gemini-2.5-flash",
-    "gemini-2.5-flash-lite",
 ]
 
 # استعلامات دقيقة تستهدف إعلانات التطبيقات الاحترافية فقط (ميزة / إعلان عام / شرح استخدام)
@@ -170,7 +173,7 @@ def pick_next_feature():
 def call_gemini(contents, expect_json=False):
     client = genai.Client(api_key=GEMINI_API_KEY)
     last_err = None
-    for attempt in range(3):
+    for attempt in range(2):
         for model_name in GEMINI_MODELS:
             try:
                 cfg = types.GenerateContentConfig(response_mime_type="application/json") if expect_json else None
@@ -186,8 +189,8 @@ def call_gemini(contents, expect_json=False):
                 print(f"Model {model_name} failed: {err_str[:160]}")
                 last_err = e
                 if "503" in err_str or "429" in err_str or "UNAVAILABLE" in err_str:
-                    time.sleep(4 * (attempt + 1))
-        time.sleep(4)
+                    time.sleep(2)
+        time.sleep(2)
     raise RuntimeError(f"All Gemini models failed. Last error: {last_err}")
 
 
@@ -462,6 +465,7 @@ def run_image_job(app_profile, history, count=DAILY_IMAGES_COUNT):
     inspirations = fetch_verified_image_inspirations(count)
     if not inspirations:
         print("[Images] No verified inspirations found.")
+        send_telegram_message("⚠️ لم يتم العثور على صور إلهامية مطابقة في هذا التشغيل (تحقق من سجل GitHub Actions).")
         return
 
     for idx, insp in enumerate(inspirations, start=1):
@@ -528,6 +532,7 @@ def run_video_job(app_profile, history, count=DAILY_VIDEOS_COUNT):
     videos = fetch_verified_video_inspirations(count)
     if not videos:
         print("[Videos] No verified video inspirations found.")
+        send_telegram_message("⚠️ لم يتم العثور على فيديوهات إلهامية مطابقة في هذا التشغيل (تحقق من سجل GitHub Actions).")
         return
 
     for idx, vid in enumerate(videos, start=1):
