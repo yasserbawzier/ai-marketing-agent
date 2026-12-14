@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أمان الديون — لوحة النشر والجدولة</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #062038;
+      --navy-dark: #031326;
+      --card: rgba(255,255,255,0.06);
+      --border: rgba(255,255,255,0.12);
+      --green: #00A884;
+      --glow: #2EE6B8;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: linear-gradient(160deg, var(--navy-dark) 0%, var(--navy) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 14px 60px;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px; background: var(--card); border: 1px solid var(--border);
+      padding: 16px 20px; border-radius: 20px; margin-bottom: 20px;
+    }
+    .topbar h1 { font-size: 22px; font-weight: 900; }
+    .topbar p { font-size: 13px; color: var(--muted); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 16px; border-radius: 12px; font-family: inherit;
+      font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none;
+      border: 1px solid var(--border); transition: 0.2s;
+    }
+    .btn-primary { background: var(--green); color: #fff; border: none; }
+    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-ghost { background: rgba(255,255,255,0.08); color: #fff; }
+    .btn-ghost:hover { background: rgba(255,255,255,0.16); }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+    .btn-danger:hover { background: var(--red); color: #fff; }
+
+    .form-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 20px; margin-bottom: 24px;
+    }
+    .form-card h2 { font-size: 18px; font-weight: 800; color: var(--glow); margin-bottom: 14px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 13px; font-weight: 700; color: #cbd5e1; }
+    .field input, .field textarea {
+      background: rgba(0,0,0,0.32); border: 1px solid var(--border); color: #fff;
+      padding: 10px 12px; border-radius: 12px; font-family: inherit; font-size: 14px;
+    }
+    .field textarea { min-height: 110px; resize: vertical; line-height: 1.6; }
+    .platforms { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 4px; }
+    .plat-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(0,0,0,0.28); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 999px; font-size: 13px; cursor: pointer;
+    }
+    .plat-chip input { width: 16px; height: 16px; accent-color: var(--green); }
+
+    .filters { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab {
+      background: rgba(255,255,255,0.07); color: var(--muted); border: 1px solid var(--border);
+      padding: 8px 16px; border-radius: 999px; cursor: pointer; font-family: inherit; font-weight: 700; font-size: 13px;
+    }
+    .tab.active { background: var(--glow); color: var(--navy-dark); border-color: var(--glow); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; overflow: hidden; display: flex; flex-direction: column;
+    }
+    .card-img-wrap { position: relative; height: 220px; background: #020c18; }
+    .card-img-wrap img { width: 100%; height: 100%; object-fit: contain; }
+    .status-badge {
+      position: absolute; top: 12px; right: 12px; padding: 4px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 800; background: rgba(6,32,56,0.92); border: 1px solid var(--border);
+    }
+    .status-sent { color: var(--glow); border-color: rgba(46,230,184,0.45); }
+    .status-wait { color: #fbbf24; border-color: rgba(245,158,11,0.45); }
+    .card-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .card-title { font-size: 16px; font-weight: 800; }
+    .meta-row { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+    .copy-preview {
+      background: rgba(0,0,0,0.3); border: 1px solid var(--border);
+      padding: 10px 12px; border-radius: 12px; font-size: 13px; line-height: 1.6;
+      white-space: pre-wrap; max-height: 120px; overflow-y: auto;
+    }
+    .card-footer { display: flex; gap: 8px; margin-top: auto; padding-top: 6px; flex-wrap: wrap; }
+    .card-footer .btn { flex: 1; padding: 8px 10px; font-size: 12px; }
+
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: var(--green); color: #fff; padding: 10px 24px; border-radius: 999px;
+      font-weight: 800; display: none; z-index: 2000; box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div>
+        <h1>📅 لوحة النشر والجدولة — أمان الديون</h1>
+        <p id="stats">جاري تحميل جدول النشر...</p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-ghost" href="index.html">🎨 لوحة الإلهام</a>
+        <button class="btn btn-ghost" id="ghTokenBtn" onclick="configureGitHubToken()">🔑 ربط GitHub Token</button>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <h2>➕ إضافة وجدولة منشور جديد (صورة + نص إعلاني)</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label>عنوان المنشور</label>
+          <input id="fTitle" type="text" placeholder="مثال: كشف أرصدة جميع العملاء" />
+        </div>
+        <div class="field">
+          <label>موعد الإرسال على تيليجرام (بتوقيت اليمن)</label>
+          <input id="fDate" type="datetime-local" />
+        </div>
+        <div class="field">
+          <label>اختيار الصورة الجاهزة</label>
+          <input id="fFile" type="file" accept="image/*" />
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:12px;">
+        <label>المنصات المستهدفة (للتذكير عند النشر)</label>
+        <div class="platforms">
+          <label class="plat-chip"><input type="checkbox" value="ميتا (فيسبوك + إنستغرام)" checked> 📘📸 ميتا (فيسبوك + إنستغرام)</label>
+          <label class="plat-chip"><input type="checkbox" value="حالة واتساب" checked> 💬 حالة واتساب</label>
+          <label class="plat-chip"><input type="checkbox" value="يوتيوب"> ▶️ يوتيوب</label>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:12px;">
+        <label>النص الإعلاني المرفق مع الصورة</label>
+        <textarea id="fCopy" placeholder="اكتب أو الصق النص الإعلاني الكامل هنا..."></textarea>
+      </div>
+
+      <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-primary" id="saveBtn" onclick="addScheduledPost()">🚀 حفظ وجدولة المنشور</button>
+      </div>
+    </div>
+
+    <div class="filters">
+      <button class="tab active" onclick="setFilter('all', this)">الكل</button>
+      <button class="tab" onclick="setFilter('today', this)">📅 منشورات اليوم</button>
+      <button class="tab" onclick="setFilter('yesterday', this)">🕒 منشورات أمس</button>
+      <button class="tab" onclick="setFilter('pending', this)">⏳ بانتظار الموعد</button>
+      <button class="tab" onclick="setFilter('sent', this)">✅ تم إرسالها</button>
+    </div>
+
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="toast" id="toast">تم النسخ ✅</div>
+
+  <script>
+    const REPO_OWNER = 'yasserbawzier';
+    const REPO_NAME = 'ai-marketing-agent';
+    const TOKEN_KEY = 'debt_aman_gh_token';
+    let queueItems = [];
+    let currentFilter = 'all';
+
+    function yemenDateStr(offsetDays = 0) {
+      const nowUtc = Date.now();
+      const yeMs = nowUtc + 3 * 3600 * 1000 + offsetDays * 86400 * 1000;
+      return new Date(yeMs).toISOString().slice(0, 10);
+    }
+
+    function setDefaultDateTime() {
+      const nowYe = new Date(Date.now() + 3 * 3600 * 1000 + 3600 * 1000);
+      document.getElementById('fDate').value = nowYe.toISOString().slice(0, 16);
+    }
+
+    function updateTokenBtn() {
+      const has = !!localStorage.getItem(TOKEN_KEY);
+      document.getElementById('ghTokenBtn').textContent = has ? '✅ GitHub مربوط' : '🔑 ربط GitHub Token';
+    }
+
+    function configureGitHubToken() {
+      const val = prompt('الصق GitHub Personal Access Token (بصلاحية Contents: Read & Write على ai-marketing-agent) لحفظ الصور والجدولة من الجوال:', '');
+      if (val === null) return;
+      const trimmed = val.trim();
+      if (!trimmed) {
+        localStorage.removeItem(TOKEN_KEY);
+        showToast('تم فصل المفتاح');
+      } else {
+        localStorage.setItem(TOKEN_KEY, trimmed);
+        showToast('تم حفظ المفتاح ✅');
+      }
+      updateTokenBtn();
+    }
+
+    function showToast(msg = 'تم النسخ ✅', isErr = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.background = isErr ? '#ef4444' : '#00A884';
+      t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 2800);
+    }
+
+    function copyText(text) {
+      navigator.clipboard.writeText(text || '');
+      showToast('تم نسخ النص الإعلاني ✅');
+    }
+
+    function setFilter(f, btn) {
+      currentFilter = f;
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    }
+
+    function toBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin);
+    }
+
+    function fromBase64Utf8(b64) {
+      const bin = atob(b64.replace(/\n/g, ''));
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    }
+
+    function fileToResizedBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1600;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              const s = maxDim / Math.max(w, h);
+              w = Math.round(w * s);
+              h = Math.round(h * s);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+            resolve(dataUrl.split(',')[1]);
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function ghPutFile(token, repoPath, base64Content, message, sha = null) {
+      const url = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${repoPath}`;
+      const body = { message, content: base64Content };
+      if (sha) body.sha = sha;
+      const res = await fetch(url, {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) throw new Error(await res.text());
+      return res.json();
+    }
+
+    async function ghGetQueue(token) {
+      const url = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/docs/publish_queue.json`;
+      const res = await fetch(url, {
+        headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
+      });
+      if (!res.ok) return { list: [], sha: null };
+      const data = await res.json();
+      return { list: JSON.parse(fromBase64Utf8(data.content)), sha: data.sha };
+    }
+
+    async function addScheduledPost() {
+      let token = localStorage.getItem(TOKEN_KEY);
+      if (!token) {
+        configureGitHubToken();
+        token = localStorage.getItem(TOKEN_KEY);
+        if (!token) return;
+      }
+
+      const file = document.getElementById('fFile').files[0];
+      const title = document.getElementById('fTitle').value.trim() || 'منشور أمان الديون';
+      const scheduledAt = document.getElementById('fDate').value;
+      const adCopy = document.getElementById('fCopy').value.trim();
+      const platforms = [...document.querySelectorAll('.platforms input:checked')].map(c => c.value);
+
+      if (!file && !adCopy) {
+        showToast('أضف صورة أو نصاً إعلانياً على الأقل', true);
+        return;
+      }
+      if (!scheduledAt) {
+        showToast('اختر تاريخ وساعة النشر', true);
+        return;
+      }
+
+      const btn = document.getElementById('saveBtn');
+      btn.disabled = true;
+      btn.textContent = 'جاري الرفع والحفظ...';
+
+      try {
+        const id = `pub_${Date.now()}`;
+        let imagePath = '';
+        if (file) {
+          const imgB64 = await fileToResizedBase64(file);
+          imagePath = `publish_assets/${id}.jpg`;
+          await ghPutFile(token, `docs/${imagePath}`, imgB64, `Add scheduled post image ${id}`);
+        }
+
+        const { list, sha } = await ghGetQueue(token);
+        const newItem = {
+          id,
+          title,
+          image_path: imagePath,
+          ad_copy: adCopy,
+          platforms,
+          scheduled_at: scheduledAt,
+          status: 'pending',
+          created_at: yemenDateStr(0),
+        };
+        const updated = [newItem, ...list];
+        await ghPutFile(
+          token,
+          'docs/publish_queue.json',
+          toBase64Utf8(JSON.stringify(updated, null, 2)),
+          `Schedule post ${id}`,
+          sha
+        );
+
+        queueItems = updated;
+        document.getElementById('fTitle').value = '';
+        document.getElementById('fCopy').value = '';
+        document.getElementById('fFile').value = '';
+        render();
+        showToast('تم حفظ وجدولة المنشور بنجاح ✅');
+      } catch (err) {
+        console.error(err);
+        showToast('فشل الحفظ: تأكد من صلاحية GitHub Token', true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🚀 حفظ وجدولة المنشور';
+      }
+    }
+
+    async function deletePost(id) {
+      const item = queueItems.find(x => x.id === id);
+      if (!item || !confirm(`حذف "${item.title}"؟`)) return;
+
+      let token = localStorage.getItem(TOKEN_KEY);
+      if (!token) {
+        configureGitHubToken();
+        token = localStorage.getItem(TOKEN_KEY);
+        if (!token) return;
+      }
+
+      try {
+        const { list, sha } = await ghGetQueue(token);
+        const updated = list.filter(x => x.id !== id);
+        await ghPutFile(
+          token,
+          'docs/publish_queue.json',
+          toBase64Utf8(JSON.stringify(updated, null, 2)),
+          `Delete scheduled post ${id}`,
+          sha
+        );
+        queueItems = updated;
+        render();
+        showToast('تم الحذف ✅');
+      } catch (e) {
+        showToast('تعذّر الحذف من GitHub', true);
+      }
+    }
+
+    function esc(s) {
+      return (s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function render() {
+      const grid = document.getElementById('grid');
+      const today = yemenDateStr(0);
+      const yesterday = yemenDateStr(-1);
+
+      const items = queueItems.filter(it => {
+        const day = (it.scheduled_at || '').slice(0, 10);
+        if (currentFilter === 'today') return day === today;
+        if (currentFilter === 'yesterday') return day === yesterday;
+        if (currentFilter === 'pending') return it.status !== 'sent';
+        if (currentFilter === 'sent') return it.status === 'sent';
+        return true;
+      });
+
+      document.getElementById('stats').textContent =
+        `الإجمالي: ${queueItems.length} • اليوم (${today}): ${queueItems.filter(x => (x.scheduled_at || '').startsWith(today)).length}`;
+
+      if (!items.length) {
+        grid.innerHTML = '<p style="color:#94a3b8;">لا توجد منشورات ضمن هذا الفلتر.</p>';
+        return;
+      }
+
+      grid.innerHTML = '';
+      items.forEach(it => {
+        const isSent = it.status === 'sent';
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="card-img-wrap">
+            ${it.image_path ? `<img src="${esc(it.image_path)}" alt="">` : ''}
+            <div class="status-badge ${isSent ? 'status-sent' : 'status-wait'}">
+              ${isSent ? '✅ تم الإرسال' : '⏳ مجدول'}
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="meta-row">
+              <span>⏰ ${esc((it.scheduled_at || '').replace('T', ' '))}</span>
+              <span>${esc((it.platforms || []).join(' • '))}</span>
+            </div>
+            <div class="card-title">${esc(it.title)}</div>
+            <div class="copy-preview">${esc(it.ad_copy || 'بدون نص إعلاني')}</div>
+            <div class="card-footer">
+              <button class="btn btn-primary" onclick="copyText(queueItems.find(x=>x.id==='${esc(it.id)}').ad_copy)">📋 نسخ النص</button>
+              ${it.image_path ? `<a class="btn btn-ghost" href="${esc(it.image_path)}" download="${esc(it.id)}.jpg">⬇️ الصورة</a>` : ''}
+              <button class="btn btn-danger" style="flex:0 0 auto;" onclick="deletePost('${esc(it.id)}')">🗑️</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    async function init() {
+      updateTokenBtn();
+      setDefaultDateTime();
+      try {
+        const res = await fetch('publish_queue.json?v=' + Date.now());
+        queueItems = res.ok ? await res.json() : [];
+      } catch {
+        queueItems = [];
+      }
+      render();
+    }
+    init();
+  </script>
+</body>
+</html>
