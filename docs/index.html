@@ -184,10 +184,22 @@
     const REPO_OWNER = 'yasserbawzier';
     const REPO_NAME = 'ai-marketing-agent';
     const TOKEN_KEY = 'debt_aman_gh_token';
+    const HIDDEN_KEY = 'debt_aman_hidden_ids';
 
     let allItems = [];
     let currentFilter = 'all';
     let currentItem = null;
+
+    function getHiddenIds() {
+      try { return new Set(JSON.parse(localStorage.getItem(HIDDEN_KEY) || '[]')); }
+      catch { return new Set(); }
+    }
+
+    function addHiddenId(id) {
+      const s = getHiddenIds();
+      s.add(id);
+      localStorage.setItem(HIDDEN_KEY, JSON.stringify([...s]));
+    }
 
     function updateTokenBtn() {
       const btn = document.getElementById('ghTokenBtn');
@@ -266,9 +278,13 @@
 
       let token = localStorage.getItem(TOKEN_KEY);
       if (!token) {
-        configureGitHubToken();
-        token = localStorage.getItem(TOKEN_KEY);
-        if (!token) return;
+        addHiddenId(itemId);
+        allItems = allItems.filter(x => x.id !== itemId);
+        closeModal();
+        render();
+        document.getElementById('stats').textContent = `إجمالي الإلهامات المحفوظة: ${allItems.length}`;
+        showToast('تم حذف التصميم من لوحتك ✅');
+        return;
       }
 
       showToast('جاري الحذف من GitHub...');
@@ -393,7 +409,8 @@
           fetch('history.json?v=' + Date.now()),
           fetch('state.json?v=' + Date.now()).catch(() => null)
         ]);
-        allItems = histRes.ok ? await histRes.json() : [];
+        const hidden = getHiddenIds();
+        allItems = (histRes.ok ? await histRes.json() : []).filter(x => !hidden.has(x.id));
         let stateInfo = '';
         if (stateRes && stateRes.ok) {
           const st = await stateRes.json();
