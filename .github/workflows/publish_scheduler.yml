@@ -1,0 +1,29 @@
+name: Publish Scheduler
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check-and-send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests
+      - env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scheduler.py
+      - run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "Publish Scheduler"
+          git add docs/publish_queue.json
+          git diff --staged --quiet || git commit -m "Mark scheduled posts as sent"
+          git push
