@@ -7,7 +7,9 @@
     5,
     6,
     7,
-    8
+    8,
+    9,
+    10
   ],
   "cycle": 2,
   "last_feature_id": 6,
@@ -21,7 +23,9 @@
     "تحديد سقف الدين للعميل ومتابعة آخر سداد",
     "كشف حساب PDF رسمي بباركود وإرساله بالواتساب",
     "تقرير الديون الشامل والجرد الفوري بضغطة زر",
-    "سجل الحركات الشامل ومتابعة الفواتير المسددة جزئياً"
+    "سجل الحركات الشامل ومتابعة الفواتير المسددة جزئياً",
+    "تخصيص قوالب رسائل الواتساب والـ SMS باسم متجرك",
+    "المزامنة السحابية والنسخ الاحتياطي الآمن"
   ],
   "style_idx": 1,
   "last_spark_idx": 7,
@@ -34,5 +38,8 @@
     "https://cdn.dribbble.com/userupload/47227171/file/df5b0f4d570b051317bfd71a770afb4d.png?resize=2048x1536&vertical=center",
     "https://cdn.dribbble.com/userupload/14974274/file/original-eb891d0e38f6b3d342ba4e384ee647d9.png?resize=1024x768"
   ],
-  "used_video_urls": []
+  "used_video_urls": [
+    "https://www.youtube.com/watch?v=jzKiK499nVo",
+    "https://www.youtube.com/watch?v=PC5iY-fq7vQ"
+  ]
 }
