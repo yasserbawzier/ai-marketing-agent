@@ -12,6 +12,7 @@
       --card: #0c2c52;
       --border: rgba(255,255,255,0.12);
       --green: #10b981;
+      --red: #ef4444;
       --text: #f8fafc;
       --muted: #94a3b8;
     }
@@ -43,6 +44,8 @@
     .btn-primary:hover { filter: brightness(1.1); }
     .btn-ghost { background: rgba(255,255,255,0.08); color: #fff; }
     .btn-ghost:hover { background: rgba(255,255,255,0.16); }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+    .btn-danger:hover { background: var(--red); color: #fff; border-color: var(--red); }
 
     .filters { display: flex; gap: 10px; margin-bottom: 22px; flex-wrap: wrap; }
     .tab {
@@ -69,6 +72,14 @@
       color: #6ee7b7; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
       border: 1px solid rgba(110,231,183,0.3);
     }
+    .card-del-icon {
+      position: absolute; top: 12px; left: 12px; background: rgba(15, 23, 42, 0.85);
+      color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45);
+      width: 36px; height: 36px; border-radius: 10px; font-size: 16px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: 0.2s; z-index: 5;
+    }
+    .card-del-icon:hover { background: var(--red); color: #fff; transform: scale(1.06); }
     .card-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
     .card-meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
     .card-title { font-size: 16px; font-weight: 800; line-height: 1.4; }
@@ -102,7 +113,7 @@
       padding: 14px; border-radius: 14px; white-space: pre-wrap; line-height: 1.8; font-size: 14px;
     }
     .gen-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;
     }
     .gen-item {
       background: rgba(255,255,255,0.05); border: 1px solid var(--border);
@@ -114,7 +125,7 @@
     .toast {
       position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
       background: var(--green); color: #fff; padding: 10px 24px; border-radius: 999px;
-      font-weight: 800; display: none; z-index: 2000;
+      font-weight: 800; display: none; z-index: 2000; box-shadow: 0 12px 30px rgba(0,0,0,0.45);
     }
   </style>
 </head>
@@ -130,6 +141,7 @@
       <div class="actions">
         <a class="btn btn-primary" target="_blank" href="https://github.com/yasserbawzier/ai-marketing-agent/actions/workflows/agent.yml">🔍 بحث وتصميم إعلان الآن</a>
         <a class="btn btn-ghost" target="_blank" href="https://github.com/yasserbawzier/ai-marketing-agent/edit/main/my_app.txt">✏️ تعديل ملف التطبيق</a>
+        <button class="btn btn-ghost" id="ghTokenBtn" onclick="configureGitHubToken()">🔑 ربط GitHub للحذف</button>
       </div>
     </div>
 
@@ -149,11 +161,14 @@
           <h2 id="mTitle" style="font-size:20px;"></h2>
           <p id="mFeature" style="font-size:13px; color:#94a3b8;"></p>
         </div>
-        <button class="close-btn" onclick="closeModal()">✕</button>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn btn-danger" style="padding:8px 14px; font-size:13px;" onclick="deleteDesign(currentItem.id)">🗑️ حذف التصميم</button>
+          <button class="close-btn" onclick="closeModal()">✕</button>
+        </div>
       </div>
 
       <div id="mGenSection">
-        <div class="section-title">✨ التصاميم التي أنشأها الإيجنت لتطبيقك (جاهزة للتحميل والنشر):</div>
+        <div class="section-title">✨ صورة الإلهام والتصاميم التي أنشأها الإيجنت لتطبيقك:</div>
         <div class="gen-grid" id="mGenGrid"></div>
       </div>
 
@@ -173,15 +188,44 @@
   <div class="toast" id="toast">تم النسخ بنجاح ✅</div>
 
   <script>
+    const REPO_OWNER = 'yasserbawzier';
+    const REPO_NAME = 'ai-marketing-agent';
+    const TOKEN_KEY = 'debt_aman_gh_token';
+
     let allItems = [];
     let currentFilter = 'all';
     let currentItem = null;
 
-    function showToast(msg = 'تم النسخ بنجاح ✅') {
+    function updateTokenBtn() {
+      const btn = document.getElementById('ghTokenBtn');
+      const hasToken = !!localStorage.getItem(TOKEN_KEY);
+      btn.textContent = hasToken ? '✅ GitHub مربوط (تغيير/فصل)' : '🔑 ربط GitHub للحذف';
+    }
+
+    function configureGitHubToken() {
+      const existing = localStorage.getItem(TOKEN_KEY) || '';
+      const msg = existing
+        ? 'أدخل GitHub Personal Access Token الجديد (أو اتركه فارغاً لإلغاء الربط):'
+        : 'لتفعيل الحذف الدائم من GitHub Pages، الصق GitHub Personal Access Token (بصلاحية Contents: Read & Write على ai-marketing-agent) — يُحفظ في متصفحك فقط:';
+      const val = prompt(msg, '');
+      if (val === null) return;
+      const trimmed = val.trim();
+      if (!trimmed) {
+        localStorage.removeItem(TOKEN_KEY);
+        showToast('تم فصل مفتاح GitHub من المتصفح');
+      } else {
+        localStorage.setItem(TOKEN_KEY, trimmed);
+        showToast('تم حفظ مفتاح GitHub بنجاح ✅');
+      }
+      updateTokenBtn();
+    }
+
+    function showToast(msg = 'تم النسخ بنجاح ✅', isError = false) {
       const t = document.getElementById('toast');
       t.textContent = msg;
+      t.style.background = isError ? '#ef4444' : '#10b981';
       t.style.display = 'block';
-      setTimeout(() => t.style.display = 'none', 2000);
+      setTimeout(() => t.style.display = 'none', 2800);
     }
 
     function copyText(text) {
@@ -196,6 +240,106 @@
       render();
     }
 
+    function toBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin);
+    }
+
+    function fromBase64Utf8(b64) {
+      const bin = atob(b64.replace(/\n/g, ''));
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    }
+
+    async function deleteGitHubFile(token, repoPath, commitMsg) {
+      const url = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${repoPath}`;
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+      };
+      const getRes = await fetch(url, { headers });
+      if (!getRes.ok) return;
+      const meta = await getRes.json();
+      await fetch(url, {
+        method: 'DELETE',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: commitMsg, sha: meta.sha }),
+      });
+    }
+
+    async function deleteDesign(itemId) {
+      const item = allItems.find(x => x.id === itemId);
+      if (!item) return;
+
+      if (!confirm(`هل أنت متأكد من حذف التصميم «${item.title || item.id}» نهائياً من الأرشيف؟`)) {
+        return;
+      }
+
+      let token = localStorage.getItem(TOKEN_KEY);
+      if (!token) {
+        configureGitHubToken();
+        token = localStorage.getItem(TOKEN_KEY);
+        if (!token) return;
+      }
+
+      showToast('جاري حذف التصميم من الأرشيف...');
+
+      try {
+        const histUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/docs/history.json`;
+        const headers = {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+        };
+
+        const getRes = await fetch(histUrl, { headers });
+        if (!getRes.ok) {
+          const errText = await getRes.text();
+          throw new Error(`فشل قراءة history.json (${getRes.status}): ${errText.slice(0, 120)}`);
+        }
+        const fileData = await getRes.json();
+        const remoteList = JSON.parse(fromBase64Utf8(fileData.content));
+        const updatedList = remoteList.filter(x => x.id !== itemId);
+
+        const putRes = await fetch(histUrl, {
+          method: 'PUT',
+          headers: { ...headers, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: `Delete design ${itemId} from dashboard`,
+            content: toBase64Utf8(JSON.stringify(updatedList, null, 2)),
+            sha: fileData.sha,
+          }),
+        });
+
+        if (!putRes.ok) {
+          const errText = await putRes.text();
+          throw new Error(`فشل تحديث history.json (${putRes.status}): ${errText.slice(0, 120)}`);
+        }
+
+        // حذف ملفات الصور المرتبطة بالتصميم لتوفير المساحة (إن وُجدت)
+        const filesToDelete = new Set();
+        const gen = item.generated || {};
+        Object.values(gen).forEach(rel => { if (rel) filesToDelete.add(`docs/${rel}`); });
+        if (item.inspiration_local) filesToDelete.add(`docs/${item.inspiration_local}`);
+
+        for (const repoPath of filesToDelete) {
+          try {
+            await deleteGitHubFile(token, repoPath, `Cleanup deleted design asset ${itemId}`);
+          } catch (_) {}
+        }
+
+        allItems = allItems.filter(x => x.id !== itemId);
+        closeModal();
+        render();
+        document.getElementById('stats').textContent = `إجمالي الأفكار المحفوظة: ${allItems.length}`;
+        showToast('تم حذف التصميم نهائياً من GitHub ✅');
+      } catch (err) {
+        console.error(err);
+        showToast(`تعذّر الحذف: تأكد من صلاحية مفتاح GitHub`, true);
+      }
+    }
+
     function openModal(item) {
       currentItem = item;
       document.getElementById('mTitle').textContent = item.title || 'تفاصيل الإعلان';
@@ -208,13 +352,26 @@
       const genSection = document.getElementById('mGenSection');
       genGrid.innerHTML = '';
       const gen = item.generated || {};
+
+      // عرض صورة الإلهام الأصلية أولاً إذا كانت مستقلة عن التصميم
+      if (item.inspiration_local && item.inspiration_local !== gen.instagram) {
+        const inspDiv = document.createElement('div');
+        inspDiv.className = 'gen-item';
+        inspDiv.innerHTML = `
+          <div style="font-weight:800; font-size:14px; color:#fbbf24;">🎯 صورة الإلهام المرجعية</div>
+          <img src="${item.inspiration_local}" alt="صورة الإلهام">
+          <a class="btn btn-ghost" style="justify-content:center;" href="${item.source_url || item.inspiration_local}" target="_blank">🔗 عرض المصدر</a>
+        `;
+        genGrid.appendChild(inspDiv);
+      }
+
       const labels = {
         instagram: '📸 بوست إنستقرام (1080×1350)',
         facebook: '📘 منشور فيسبوك (1200×630)',
         whatsapp: '📱 حالة واتساب (1080×1920)'
       };
       const keys = Object.keys(labels).filter(k => gen[k]);
-      if (keys.length > 0) {
+      if (keys.length > 0 || genGrid.children.length > 0) {
         genSection.style.display = 'block';
         keys.forEach(k => {
           const div = document.createElement('div');
@@ -245,17 +402,18 @@
       }
       grid.innerHTML = '';
       items.forEach(item => {
-        const imgSrc = item.inspiration_local || item.image_url || '';
+        const imgSrc = item.image_url || item.inspiration_local || '';
         const card = document.createElement('div');
         card.className = 'card';
         card.onclick = () => openModal(item);
         card.innerHTML = `
           <div class="card-img-wrap">
-            <img src="${imgSrc}" alt="Inspiration" onerror="this.style.opacity=0.2">
-            <div class="badge">${item.type === 'video' ? '🎬 فيديو' : '🎨 ' + (item.feature_name || 'صورة إلهامية')}</div>
+            <img src="${imgSrc}" alt="Design" onerror="this.style.opacity=0.2">
+            <div class="badge">${item.type === 'video' ? '🎬 فيديو' : '🎨 ' + (item.feature_name || 'إعلان')}</div>
+            <button class="card-del-icon" title="حذف التصميم نهائياً" onclick="event.stopPropagation(); deleteDesign('${item.id}')">🗑️</button>
           </div>
           <div class="card-body">
-            <div class="card-meta"><span>الصورة الإلهامية</span><span>${item.date || ''}</span></div>
+            <div class="card-meta"><span>${item.style_name || 'تصميم إعلاني'}</span><span>${item.date || ''}</span></div>
             <div class="card-title">${item.title || 'فكرة إعلانية'}</div>
             <div class="prompt-box">${(item.prompt || '').slice(0, 180)}...</div>
             <div class="card-footer">
@@ -269,6 +427,7 @@
     }
 
     async function init() {
+      updateTokenBtn();
       try {
         const [histRes, stateRes] = await Promise.all([
           fetch('history.json?v=' + Date.now()),
