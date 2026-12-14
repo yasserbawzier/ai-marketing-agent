@@ -1,7 +1,8 @@
 {
   "used_features": [
     1,
-    2
+    2,
+    3
   ],
   "cycle": 2,
   "last_feature_id": 6,
@@ -9,11 +10,12 @@
   "layout_idx": 2,
   "used_feature_names": [
     "الفاتورة السريعة والتفصيلية بالأصناف",
-    "إنهاء خلافات مشتريات الأبناء وإشعارات الواتساب"
+    "إنهاء خلافات مشتريات الأبناء وإشعارات الواتساب",
+    "تصنيف العملاء الذكي بـ 3 ألوان واضحة"
   ],
   "style_idx": 1,
-  "last_spark_idx": 4,
-  "last_bg_theme": "dark",
+  "last_spark_idx": 7,
+  "last_bg_theme": "light",
   "used_inspiration_urls": [
     "https://mir-s3-cdn-cf.behance.net/project_modules/1400/1ce78a121167579.60c05ebb0c6e4.png"
   ]
