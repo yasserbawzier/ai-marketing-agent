@@ -1,5 +1,37 @@
 [
   {
+    "id": "vid_1797386746_2",
+    "date": "2026-12-16 02:05 UTC",
+    "type": "video",
+    "ad_angle": "إعلان عام للتطبيق",
+    "feature_name": "تصنيف العملاء الذكي بـ 3 ألوان واضحة",
+    "style_name": "استعراض واجهات تطبيق UI",
+    "title": "نظم ديون متجرك بنظرة واحدة",
+    "image_url": "generated/vid_1797386746_2/thumbnail.jpg",
+    "inspiration_local": "generated/vid_1797386746_2/thumbnail.jpg",
+    "source_url": "https://www.youtube.com/watch?v=3lfprgFLOAc",
+    "screen_suggestion": "assets/screens/customers.png",
+    "prompt": "3D motion graphics vertical video, fintech app UI showcase, strictly NO humans, NO faces, NO hands, NO living beings. Scene 1 (0-3s): Deep navy blue background #062038, a 3D metallic dark navy and silver shield logo with a ledger and coin floats smoothly, SFX: whoosh sound, Voiceover Charon: دفتر الديون الورقي يتعبك؟. Scene 2 (3-7s): A modern 3D smartphone mockup rotating smoothly, displaying the actual app screen assets/screens/customers.png featuring color-coded customer balances: red for debt, blue for credit, green for paid, SFX: digital click, Voiceover Charon: مع تطبيق أمان الديون، اعرف حالة كل عميل بنظرة واحدة بلون واضح وأحمر وأزرق وأخضر. Scene 3 (7-12s): Clean 3D floating UI notification cards slide in with emerald green #00A884 and #2EE6B8 accents, showing instant WhatsApp invoices and totals, SFX: chime sound, Voiceover Charon: جرد فوري، وفواتير عبر الواتساب بدون أخطاء حسابية. Scene 4 (12-15s): Bold clean typography showing 'جرّبه مجاناً لمدة 30 يوماً — حمّله الآن عبر موقعنا: debtaman.com أو اتصل على 736664065', SFX: success notification bell, Voiceover Charon: جرّبه مجاناً لمدة ثلاثين يوماً، حمّله الآن عبر موقعنا debtaman.com. Zero music, only professional SFX and deep resonant Charon voiceover.",
+    "ad_copy": "ودّع دفتر الورق والآلة الحاسبة مع تطبيق أمان الديون! نظّم حسابات عملائك، وأرسل الفواتير عبر الواتساب، واعرف حالة كل عميل بنظرة واحدة بلون مميز. جرّبه مجاناً لمدة 30 يوماً — حمّله الآن عبر موقعنا: debtaman.com أو اتصل على 736664065\n\n🌐 الموقع الإلكتروني:\ndebtaman.com\n\n⬇️ التحميل المباشر:\nhttps://github.com/yasserbawzier/debt-aman-releases/releases/latest/download/debtaman.apk\n\n▶️ قناة يوتيوب:\nhttps://www.youtube.com/@%D8%A3%D9%85%D8%A7%D9%86_%D8%A7%D9%84%D8%AF%D9%8A%D9%88%D9%86\n\n📘 صفحة فيسبوك:\nhttps://www.facebook.com/share/19tUVQa2LW/\n\n📸 حساب إنستغرام:\nhttps://www.instagram.com/debt.aman?evlk=YmZhejZ1bWpqdGFr\n\n💬 الدعم الفني (واتساب):\nhttps://wa.me/967736664065\n736664065",
+    "generated": {}
+  },
+  {
+    "id": "vid_1797386740_1",
+    "date": "2026-12-16 02:05 UTC",
+    "type": "video",
+    "ad_angle": "إعلان ميزة محددة",
+    "feature_name": "إنهاء خلافات مشتريات الأبناء وإشعارات الواتساب",
+    "style_name": "استعراض واجهات تطبيق UI",
+    "title": "انهِ خلافات الديون ومشتريات الأبناء فوراً",
+    "image_url": "generated/vid_1797386740_1/thumbnail.jpg",
+    "inspiration_local": "generated/vid_1797386740_1/thumbnail.jpg",
+    "source_url": "https://www.youtube.com/watch?v=91uZCQhkJbc",
+    "screen_suggestion": "assets/screens/invoice_detailed.png",
+    "prompt": "3D Motion Graphics Promo (No humans, no faces, no hands, strict rule). Clean corporate fintech style inspired by Flutter UI showcase, colors #062038 and #00A884. Scene 1 (0-3s): A 3D metallic dark navy shield icon with silver accents pops up on a clean dark background, transforming into a 3D smartphone displaying the detailed invoice screen from assets/screens/invoice_detailed.png. SFX: Whoosh and futuristic chime. Voiceover (Charon): 'انتهت مشاكل الخلافات والإحراج في دفتر الديون!'. Scene 2 (3-7s): Smooth UI zoom-in animation showing a note field typing 'شلها ابنه أحمد' and an instant WhatsApp send icon popping out towards a digital invoice card with emerald green accents. SFX: Typing clicks and digital notification ping. Voiceover (Charon): 'سجّل ملاحظة مشتريات الأبناء وأرسل الفاتورة فورا لولي الأمر عبر الواتساب'. Scene 3 (7-12s): Floating 3D UI cards showing balance calculation and a shiny silver metallic security badge, ending with large clean typography on #062038 background: 'جرّبه مجاناً لمدة 30 يوماً — حمّله الآن عبر موقعنا: debtaman.com أو تواصل على 736664065'. SFX: Success chime. Voiceover (Charon): 'احفظ حقوقك، جرّبه مجاناً لمدة ثلاثين يوماً عبر موقعنا debtaman.com'.",
+    "ad_copy": "تعبت من كثرة الخلافات والإحراج بسبب مشتريات الأبناء والديون؟ مع تطبيق 'أمان الديون'، سجّل الملاحظة (مثل: شلها ابنه أحمد) وأرسل الفاتورة فوراً عبر الواتساب لتنتهي المشاكل للأبد! جرّبه مجاناً لمدة 30 يوماً — حمّله الآن عبر موقعنا: debtaman.com أو تواصل على 736664065\n\n🌐 الموقع الإلكتروني:\ndebtaman.com\n\n⬇️ التحميل المباشر:\nhttps://github.com/yasserbawzier/debt-aman-releases/releases/latest/download/debtaman.apk\n\n▶️ قناة يوتيوب:\nhttps://www.youtube.com/@%D8%A3%D9%85%D8%A7%D9%86_%D8%A7%D9%84%D8%AF%D9%8A%D9%88%D9%86\n\n📘 صفحة فيسبوك:\nhttps://www.facebook.com/share/19tUVQa2LW/\n\n📸 حساب إنستغرام:\nhttps://www.instagram.com/debt.aman?evlk=YmZhejZ1bWpqdGFr\n\n💬 الدعم الفني (واتساب):\nhttps://wa.me/967736664065\n736664065",
+    "generated": {}
+  },
+  {
     "id": "vid_1797295363_2",
     "date": "2026-12-15 00:42 UTC",
     "type": "video",

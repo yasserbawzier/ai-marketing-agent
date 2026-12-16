@@ -1,38 +1,44 @@
 {
   "used_features": [
-    1
+    1,
+    2,
+    3
   ],
   "cycle": 4,
   "last_feature_id": 6,
   "total_features": 10,
   "layout_idx": 2,
   "used_feature_names": [
-    "الفاتورة السريعة والتفصيلية بالأصناف"
+    "الفاتورة السريعة والتفصيلية بالأصناف",
+    "إنهاء خلافات مشتريات الأبناء وإشعارات الواتساب",
+    "تصنيف العملاء الذكي بـ 3 ألوان واضحة"
   ],
   "style_idx": 1,
   "last_spark_idx": 7,
   "last_bg_theme": "light",
   "used_inspiration_urls": [
-    "https://mir-s3-cdn-cf.behance.net/project_modules/1400/aa182c68038013.5b64ebfe780d3.jpg",
-    "https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/469ddf128357377.6154810daf237.png",
-    "https://cdn.dribbble.com/userupload/14974274/file/original-eb891d0e38f6b3d342ba4e384ee647d9.png?resize=1024x768",
-    "https://mir-s3-cdn-cf.behance.net/project_modules/1400/1ce78a121167579.60c05ebb0c6e4.png",
-    "https://mir-s3-cdn-cf.behance.net/project_modules/1400/0cb935141288847.62515e029f710.png",
     "https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/818c3c69581107.5b865fca5b663.png",
-    "https://mir-s3-cdn-cf.behance.net/projects/808/d74a11259472287.Y3JvcCwxNDAwLDEwOTUsMCwz.jpg",
-    "https://cdn.dribbble.com/userupload/18214924/file/original-7664d75e26c0afe153473f25dfe99b00.png?resize=1600x1200",
     "https://cdn.dribbble.com/userupload/44133938/file/original-efd2618a1c73eb5b83789cae52be2ec9.png?resize=1600x1200",
     "https://mir-s3-cdn-cf.behance.net/project_modules/1400/88464b153801523.6336b9c7cc6a0.png",
-    "https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/099f6d135972811.61f1426de9d57.png",
-    "https://cdn.dribbble.com/userupload/15141750/file/original-74b329c27baf4b0996f6fcc88aea3b4a.png?resize={width}x{height}&vertical=center",
     "https://mir-s3-cdn-cf.behance.net/project_modules/1400/fbfc6b105055053.5f70e032f066c.gif",
+    "https://mir-s3-cdn-cf.behance.net/project_modules/1400/aa182c68038013.5b64ebfe780d3.jpg",
+    "https://mir-s3-cdn-cf.behance.net/project_modules/1400/1ce78a121167579.60c05ebb0c6e4.png",
+    "https://cdn.dribbble.com/userupload/18214924/file/original-7664d75e26c0afe153473f25dfe99b00.png?resize=1600x1200",
+    "https://cdn.dribbble.com/userupload/47227171/file/df5b0f4d570b051317bfd71a770afb4d.png?resize=2048x1536&vertical=center",
+    "https://mir-s3-cdn-cf.behance.net/projects/808/d74a11259472287.Y3JvcCwxNDAwLDEwOTUsMCwz.jpg",
+    "https://cdn.dribbble.com/userupload/14974274/file/original-eb891d0e38f6b3d342ba4e384ee647d9.png?resize=1024x768",
+    "https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/469ddf128357377.6154810daf237.png",
+    "https://mir-s3-cdn-cf.behance.net/project_modules/1400/0cb935141288847.62515e029f710.png",
     "https://mir-s3-cdn-cf.behance.net/project_modules/fs/3ed97e21362899.562fff03cae4d.png",
-    "https://cdn.dribbble.com/userupload/47227171/file/df5b0f4d570b051317bfd71a770afb4d.png?resize=2048x1536&vertical=center"
+    "https://cdn.dribbble.com/userupload/15141750/file/original-74b329c27baf4b0996f6fcc88aea3b4a.png?resize={width}x{height}&vertical=center",
+    "https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/099f6d135972811.61f1426de9d57.png"
   ],
   "used_video_urls": [
+    "https://www.youtube.com/watch?v=91uZCQhkJbc",
     "https://www.youtube.com/watch?v=_Xq7YRtDrkU",
-    "https://www.youtube.com/watch?v=jzKiK499nVo",
     "https://www.youtube.com/watch?v=Ee-dzlIeya4",
-    "https://www.youtube.com/watch?v=PC5iY-fq7vQ"
+    "https://www.youtube.com/watch?v=3lfprgFLOAc",
+    "https://www.youtube.com/watch?v=PC5iY-fq7vQ",
+    "https://www.youtube.com/watch?v=jzKiK499nVo"
   ]
 }
