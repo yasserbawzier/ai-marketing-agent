@@ -1,5 +1,18 @@
 [
   {
+    "id": "pub_1797418324120",
+    "title": "الفاتورة التفصيلية",
+    "image_path": "publish_assets/pub_1797418324120.jpg",
+    "ad_copy": "انهِ أي جدال عند السداد للأبد!\nسجّل كل صنف بسعره وكميته بحساب تلقائي دقيق عبر الفاتورة التفصيلية، ليطمئن عميلك وتحفظ حقك بالكامل.\n\nجرّبه مجاناً لمدة 30 يوماً الآن:\n\n🌐 الموقع الإلكتروني:\ndebtaman.com\n\n⬇️ التحميل المباشر:\nhttps://github.com/yasserbawzier/debt-aman-releases/releases/latest/download/debtaman.apk\n\n▶️ قناة يوتيوب:\nhttps://www.youtube.com/@%D8%A3%D9%85%D8%A7%D9%86_%D8%A7%D9%84%D8%AF%D9%8A%D9%88%D9%86\n\n📘 صفحة فيسبوك:\nhttps://www.facebook.com/share/19tUVQa2LW/\n\n📸 حساب إنستغرام:\nhttps://www.instagram.com/debt.aman?evlk=YmZhejZ1bWpqdGFr\n\n💬 الدعم الفني (واتساب):\nhttps://wa.me/967736664065",
+    "platforms": [
+      "ميتا (فيسبوك + إنستغرام)",
+      "حالة واتساب"
+    ],
+    "scheduled_at": "2026-12-17T14:30",
+    "status": "pending",
+    "created_at": "2026-12-16"
+  },
+  {
     "id": "pub_1797418236488",
     "title": "كشف أرصدة جميع العملاء",
     "image_path": "publish_assets/pub_1797418236488.jpg",
