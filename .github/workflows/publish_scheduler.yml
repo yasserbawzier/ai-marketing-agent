@@ -18,7 +18,7 @@ jobs:
           python-version: '3.11'
       - run: pip install requests
       - env:
-      PUBLISH_TELEGRAM_BOT_TOKEN: ${{ secrets.PUBLISH_TELEGRAM_BOT_TOKEN }}
+          PUBLISH_TELEGRAM_BOT_TOKEN: ${{ secrets.PUBLISH_TELEGRAM_BOT_TOKEN }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python scheduler.py
