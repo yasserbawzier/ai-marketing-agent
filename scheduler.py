@@ -4,7 +4,10 @@ import html
 from datetime import datetime, timezone, timedelta
 import requests
 
-TELEGRAM_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+TELEGRAM_TOKEN = (
+    os.environ.get("PUBLISH_TELEGRAM_BOT_TOKEN", "").strip()
+    or os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+)
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 QUEUE_FILE = "docs/publish_queue.json"
 YEMEN_TZ = timezone(timedelta(hours=3))
