@@ -127,6 +127,18 @@
       background: var(--green); color: #fff; padding: 10px 24px; border-radius: 999px;
       font-weight: 800; display: none; z-index: 2000; box-shadow: 0 12px 30px rgba(0,0,0,0.45);
     }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 12, 24, 0.78);
+      backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 1500;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 520px; background: #07223b; border: 1px solid var(--border);
+      border-radius: 20px; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+    }
+    .modal-card h3 { font-size: 17px; font-weight: 800; color: var(--glow); margin-bottom: 6px; }
+    .modal-sub { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
   </style>
 </head>
 <body>
@@ -142,8 +154,8 @@
       </div>
     </div>
 
-    <div class="form-card">
-      <h2>➕ إضافة وجدولة منشور جديد (صورة + نص إعلاني)</h2>
+    <div class="form-card" id="formCard">
+      <h2 id="formHeading">➕ إضافة وجدولة منشور جديد (صورة + نص إعلاني)</h2>
       <div class="form-grid">
         <div class="field">
           <label>عنوان المنشور</label>
@@ -153,7 +165,7 @@
           <label>موعد الإرسال على تيليجرام (بتوقيت اليمن)</label>
           <div class="sched-box">
             <div class="sched-row">
-              <div class="quick-chips" id="dateChips">
+              <div class="quick-chips" id="fDateChips">
                 <button type="button" class="quick-chip" onclick="pickQuickDay(0, this)">اليوم</button>
                 <button type="button" class="quick-chip" onclick="pickQuickDay(1, this)">غداً</button>
                 <button type="button" class="quick-chip" onclick="pickQuickDay(2, this)">بعد غد</button>
@@ -161,7 +173,7 @@
               <input id="fDateOnly" type="date" onchange="onManualDateChange()" style="flex:1; min-width:145px;" />
             </div>
             <div class="sched-row">
-              <div class="quick-chips" id="timeChips">
+              <div class="quick-chips" id="fTimeChips">
                 <button type="button" class="quick-chip" onclick="pickRelativeMinutes(30, this)">بعد نص ساعة</button>
                 <button type="button" class="quick-chip" onclick="pickRelativeMinutes(60, this)">بعد ساعة</button>
                 <button type="button" class="quick-chip" onclick="pickQuickTime(9, 0, 'AM', this)">9:00 ص</button>
@@ -181,7 +193,7 @@
                 <option value="PM">مساءً (م)</option>
               </select>
             </div>
-            <div class="sched-summary" id="schedSummary"></div>
+            <div class="sched-summary" id="fSchedSummary"></div>
           </div>
         </div>
         <div class="field">
@@ -207,6 +219,7 @@
 
       <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
         <button class="btn btn-primary" id="saveBtn" onclick="addScheduledPost()">🚀 حفظ وجدولة المنشور</button>
+        <button class="btn btn-ghost" id="cancelEditBtn" style="display:none;" onclick="cancelEdit()">❌ إلغاء التعديل</button>
       </div>
     </div>
 
@@ -221,6 +234,51 @@
     <div class="grid" id="grid"></div>
   </div>
 
+  <div class="modal-backdrop" id="republishModal" onclick="if(event.target===this) closeRepublishModal()">
+    <div class="modal-card">
+      <h3>🔁 إعادة نشر المنشور</h3>
+      <p class="modal-sub" id="republishTitle">اختر موعد الإرسال الجديد</p>
+      <div class="field">
+        <div class="sched-box">
+          <div class="sched-row">
+            <div class="quick-chips" id="rDateChips">
+              <button type="button" class="quick-chip" onclick="pickQuickDay(0, this, 'r')">اليوم</button>
+              <button type="button" class="quick-chip" onclick="pickQuickDay(1, this, 'r')">غداً</button>
+              <button type="button" class="quick-chip" onclick="pickQuickDay(2, this, 'r')">بعد غد</button>
+            </div>
+            <input id="rDateOnly" type="date" onchange="onManualDateChange('r')" style="flex:1; min-width:145px;" />
+          </div>
+          <div class="sched-row">
+            <div class="quick-chips" id="rTimeChips">
+              <button type="button" class="quick-chip" onclick="pickRelativeMinutes(30, this, 'r')">بعد نص ساعة</button>
+              <button type="button" class="quick-chip" onclick="pickRelativeMinutes(60, this, 'r')">بعد ساعة</button>
+              <button type="button" class="quick-chip" onclick="pickQuickTime(9, 0, 'AM', this, 'r')">9:00 ص</button>
+              <button type="button" class="quick-chip" onclick="pickQuickTime(2, 30, 'PM', this, 'r')">2:30 م</button>
+              <button type="button" class="quick-chip" onclick="pickQuickTime(5, 0, 'PM', this, 'r')">5:00 م</button>
+              <button type="button" class="quick-chip" onclick="pickQuickTime(8, 0, 'PM', this, 'r')">8:00 م</button>
+              <button type="button" class="quick-chip" onclick="pickQuickTime(10, 0, 'PM', this, 'r')">10:00 م</button>
+            </div>
+          </div>
+          <div class="time-selects">
+            <span style="font-size:12px; color:var(--muted);">الساعة:</span>
+            <select id="rHour" onchange="updateSchedSummary('r')"></select>
+            <span>:</span>
+            <select id="rMinute" onchange="updateSchedSummary('r')"></select>
+            <select id="rAmPm" onchange="updateSchedSummary('r')">
+              <option value="AM">صباحاً (ص)</option>
+              <option value="PM">مساءً (م)</option>
+            </select>
+          </div>
+          <div class="sched-summary" id="rSchedSummary"></div>
+        </div>
+      </div>
+      <div style="margin-top:14px; display:flex; gap:10px; justify-content:flex-end;">
+        <button type="button" class="btn btn-ghost" onclick="closeRepublishModal()">إلغاء</button>
+        <button type="button" class="btn btn-primary" id="republishSaveBtn" onclick="confirmRepublish()">🚀 جدولة النسخة</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast">تم النسخ ✅</div>
 
   <script>
@@ -229,6 +287,8 @@
     const TOKEN_KEY = 'debt_aman_gh_token';
     let queueItems = [];
     let currentFilter = 'all';
+    let editingPostId = null;
+    let republishPostId = null;
 
     function yemenDateStr(offsetDays = 0) {
       const nowUtc = Date.now();
@@ -236,9 +296,9 @@
       return new Date(yeMs).toISOString().slice(0, 10);
     }
 
-    function initTimeSelects() {
-      const hSel = document.getElementById('fHour');
-      const mSel = document.getElementById('fMinute');
+    function initTimeSelects(prefix = 'f') {
+      const hSel = document.getElementById(`${prefix}Hour`);
+      const mSel = document.getElementById(`${prefix}Minute`);
       hSel.innerHTML = '';
       for (let h = 1; h <= 12; h++) {
         const opt = document.createElement('option');
@@ -255,85 +315,85 @@
       }
     }
 
-    function setTimeControlsFrom24h(h24, min) {
+    function setTimeControlsFrom24h(h24, min, prefix = 'f') {
       const ampm = h24 >= 12 ? 'PM' : 'AM';
       let h12 = h24 % 12;
       if (h12 === 0) h12 = 12;
       const roundedMin = Math.round(min / 5) * 5;
       const finalMin = roundedMin >= 60 ? 55 : roundedMin;
-      document.getElementById('fHour').value = String(h12);
-      document.getElementById('fMinute').value = String(finalMin).padStart(2, '0');
-      document.getElementById('fAmPm').value = ampm;
-      updateSchedSummary();
+      document.getElementById(`${prefix}Hour`).value = String(h12);
+      document.getElementById(`${prefix}Minute`).value = String(finalMin).padStart(2, '0');
+      document.getElementById(`${prefix}AmPm`).value = ampm;
+      updateSchedSummary(prefix);
     }
 
-    function pickQuickDay(offsetDays, btn) {
-      document.getElementById('fDateOnly').value = yemenDateStr(offsetDays);
-      document.querySelectorAll('#dateChips .quick-chip').forEach(b => b.classList.remove('active'));
+    function pickQuickDay(offsetDays, btn, prefix = 'f') {
+      document.getElementById(`${prefix}DateOnly`).value = yemenDateStr(offsetDays);
+      document.querySelectorAll(`#${prefix}DateChips .quick-chip`).forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
-      updateSchedSummary();
+      updateSchedSummary(prefix);
     }
 
-    function onManualDateChange() {
-      const val = document.getElementById('fDateOnly').value;
-      const chips = document.querySelectorAll('#dateChips .quick-chip');
+    function onManualDateChange(prefix = 'f') {
+      const val = document.getElementById(`${prefix}DateOnly`).value;
+      const chips = document.querySelectorAll(`#${prefix}DateChips .quick-chip`);
       chips.forEach((b, idx) => b.classList.toggle('active', val === yemenDateStr(idx)));
-      updateSchedSummary();
+      updateSchedSummary(prefix);
     }
 
-    function pickQuickTime(h12, min, ampm, btn) {
-      document.getElementById('fHour').value = String(h12);
-      document.getElementById('fMinute').value = String(min).padStart(2, '0');
-      document.getElementById('fAmPm').value = ampm;
-      document.querySelectorAll('#timeChips .quick-chip').forEach(b => b.classList.remove('active'));
+    function pickQuickTime(h12, min, ampm, btn, prefix = 'f') {
+      document.getElementById(`${prefix}Hour`).value = String(h12);
+      document.getElementById(`${prefix}Minute`).value = String(min).padStart(2, '0');
+      document.getElementById(`${prefix}AmPm`).value = ampm;
+      document.querySelectorAll(`#${prefix}TimeChips .quick-chip`).forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
-      updateSchedSummary();
+      updateSchedSummary(prefix);
     }
 
-    function pickRelativeMinutes(mins, btn) {
+    function pickRelativeMinutes(mins, btn, prefix = 'f') {
       const target = new Date(Date.now() + 3 * 3600 * 1000 + mins * 60 * 1000);
       const iso = target.toISOString();
       const datePart = iso.slice(0, 10);
       const h24 = parseInt(iso.slice(11, 13), 10);
       const min = parseInt(iso.slice(14, 16), 10);
-      document.getElementById('fDateOnly').value = datePart;
-      onManualDateChange();
-      setTimeControlsFrom24h(h24, min);
-      document.querySelectorAll('#timeChips .quick-chip').forEach(b => b.classList.remove('active'));
+      document.getElementById(`${prefix}DateOnly`).value = datePart;
+      onManualDateChange(prefix);
+      setTimeControlsFrom24h(h24, min, prefix);
+      document.querySelectorAll(`#${prefix}TimeChips .quick-chip`).forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
     }
 
-    function getScheduledAtValue() {
-      const datePart = document.getElementById('fDateOnly').value;
+    function getScheduledAtValue(prefix = 'f') {
+      const datePart = document.getElementById(`${prefix}DateOnly`).value;
       if (!datePart) return '';
-      const h12 = parseInt(document.getElementById('fHour').value || '12', 10);
-      const min = document.getElementById('fMinute').value || '00';
-      const ampm = document.getElementById('fAmPm').value || 'PM';
+      const h12 = parseInt(document.getElementById(`${prefix}Hour`).value || '12', 10);
+      const min = document.getElementById(`${prefix}Minute`).value || '00';
+      const ampm = document.getElementById(`${prefix}AmPm`).value || 'PM';
       let h24 = h12 % 12;
       if (ampm === 'PM') h24 += 12;
       return `${datePart}T${String(h24).padStart(2, '0')}:${min}`;
     }
 
-    function updateSchedSummary() {
-      const datePart = document.getElementById('fDateOnly').value;
-      const h12 = document.getElementById('fHour').value || '12';
-      const min = document.getElementById('fMinute').value || '00';
-      const ampm = document.getElementById('fAmPm').value === 'AM' ? 'صباحاً' : 'مساءً';
+    function updateSchedSummary(prefix = 'f') {
+      const datePart = document.getElementById(`${prefix}DateOnly`).value;
+      const h12 = document.getElementById(`${prefix}Hour`).value || '12';
+      const min = document.getElementById(`${prefix}Minute`).value || '00';
+      const ampm = document.getElementById(`${prefix}AmPm`).value === 'AM' ? 'صباحاً' : 'مساءً';
       let dayLabel = datePart;
       if (datePart === yemenDateStr(0)) dayLabel = `اليوم (${datePart})`;
       else if (datePart === yemenDateStr(1)) dayLabel = `غداً (${datePart})`;
       else if (datePart === yemenDateStr(2)) dayLabel = `بعد غد (${datePart})`;
-      document.getElementById('schedSummary').textContent =
+      document.getElementById(`${prefix}SchedSummary`).textContent =
         datePart ? `الموعد المختار: ${dayLabel} — الساعة ${h12.padStart(2, '0')}:${min} ${ampm}` : 'اختر التاريخ';
     }
 
-    function setDefaultDateTime() {
-      initTimeSelects();
+    function setDefaultDateTime(prefix = 'f') {
+      initTimeSelects(prefix);
       const defaultYe = new Date(Date.now() + 3 * 3600 * 1000 + 3600 * 1000);
       const iso = defaultYe.toISOString();
-      document.getElementById('fDateOnly').value = iso.slice(0, 10);
-      onManualDateChange();
-      setTimeControlsFrom24h(parseInt(iso.slice(11, 13), 10), parseInt(iso.slice(14, 16), 10));
+      document.getElementById(`${prefix}DateOnly`).value = iso.slice(0, 10);
+      onManualDateChange(prefix);
+      setTimeControlsFrom24h(parseInt(iso.slice(11, 13), 10), parseInt(iso.slice(14, 16), 10), prefix);
     }
 
     function previewSelectedImage(input) {
@@ -465,6 +525,124 @@
       return { list: JSON.parse(fromBase64Utf8(data.content)), sha: data.sha };
     }
 
+    function editPost(id) {
+      const item = queueItems.find(x => x.id === id);
+      if (!item || item.status === 'sent') return;
+
+      editingPostId = id;
+      document.getElementById('formHeading').textContent = `✏️ تعديل المنشور: ${item.title}`;
+      document.getElementById('fTitle').value = item.title || '';
+      document.getElementById('fCopy').value = item.ad_copy || '';
+      document.getElementById('fFile').value = '';
+
+      const prev = document.getElementById('fPreview');
+      if (item.image_path) {
+        prev.src = item.image_path;
+        prev.style.display = 'block';
+      } else {
+        prev.style.display = 'none';
+        prev.src = '';
+      }
+
+      const plats = new Set(item.platforms || []);
+      document.querySelectorAll('.platforms input[type="checkbox"]').forEach(cb => {
+        cb.checked = plats.has(cb.value);
+      });
+
+      if (item.scheduled_at && item.scheduled_at.includes('T')) {
+        const [d, t] = item.scheduled_at.split('T');
+        const [hh, mm] = t.split(':').map(Number);
+        document.getElementById('fDateOnly').value = d;
+        onManualDateChange('f');
+        if (!Number.isNaN(hh)) setTimeControlsFrom24h(hh, mm || 0, 'f');
+      }
+
+      document.getElementById('saveBtn').textContent = '💾 حفظ التعديلات';
+      document.getElementById('cancelEditBtn').style.display = 'inline-flex';
+      document.getElementById('formCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function cancelEdit() {
+      editingPostId = null;
+      document.getElementById('formHeading').textContent = '➕ إضافة وجدولة منشور جديد (صورة + نص إعلاني)';
+      document.getElementById('fTitle').value = '';
+      document.getElementById('fCopy').value = '';
+      document.getElementById('fFile').value = '';
+      previewSelectedImage({ files: [] });
+      document.getElementById('saveBtn').textContent = '🚀 حفظ وجدولة المنشور';
+      document.getElementById('cancelEditBtn').style.display = 'none';
+      setDefaultDateTime('f');
+    }
+
+    function openRepublishModal(id) {
+      const item = queueItems.find(x => x.id === id);
+      if (!item) return;
+      republishPostId = id;
+      document.getElementById('republishTitle').textContent = `نسخة جديدة من: "${item.title}" — اختر موعد الإرسال فقط`;
+      setDefaultDateTime('r');
+      document.getElementById('republishModal').classList.add('open');
+    }
+
+    function closeRepublishModal() {
+      republishPostId = null;
+      document.getElementById('republishModal').classList.remove('open');
+    }
+
+    async function confirmRepublish() {
+      const orig = queueItems.find(x => x.id === republishPostId);
+      if (!orig) return;
+
+      let token = localStorage.getItem(TOKEN_KEY);
+      if (!token) {
+        configureGitHubToken();
+        token = localStorage.getItem(TOKEN_KEY);
+        if (!token) return;
+      }
+
+      const scheduledAt = getScheduledAtValue('r');
+      if (!scheduledAt) {
+        showToast('اختر تاريخ وساعة النشر', true);
+        return;
+      }
+
+      const btn = document.getElementById('republishSaveBtn');
+      btn.disabled = true;
+      btn.textContent = 'جاري الجدولة...';
+
+      try {
+        const id = `pub_${Date.now()}`;
+        const { list, sha } = await ghGetQueue(token);
+        const cloneItem = {
+          id,
+          title: orig.title || 'منشور أمان الديون',
+          image_path: orig.image_path || '',
+          ad_copy: orig.ad_copy || '',
+          platforms: orig.platforms || [],
+          scheduled_at: scheduledAt,
+          status: 'pending',
+          created_at: yemenDateStr(0),
+        };
+        const updated = [cloneItem, ...list];
+        await ghPutFile(
+          token,
+          'docs/publish_queue.json',
+          toBase64Utf8(JSON.stringify(updated, null, 2)),
+          `Republish post ${id} from ${orig.id}`,
+          sha
+        );
+        queueItems = updated;
+        closeRepublishModal();
+        render();
+        showToast('تمت جدولة نسخة إعادة النشر بنجاح ✅');
+      } catch (err) {
+        console.error(err);
+        showToast('فشلت الجدولة: تأكد من صلاحية GitHub Token', true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🚀 جدولة النسخة';
+      }
+    }
+
     async function addScheduledPost() {
       let token = localStorage.getItem(TOKEN_KEY);
       if (!token) {
@@ -475,11 +653,12 @@
 
       const file = document.getElementById('fFile').files[0];
       const title = document.getElementById('fTitle').value.trim() || 'منشور أمان الديون';
-      const scheduledAt = getScheduledAtValue();
+      const scheduledAt = getScheduledAtValue('f');
       const adCopy = document.getElementById('fCopy').value.trim();
       const platforms = [...document.querySelectorAll('.platforms input:checked')].map(c => c.value);
+      const existingItem = editingPostId ? queueItems.find(x => x.id === editingPostId) : null;
 
-      if (!file && !adCopy) {
+      if (!file && !adCopy && !(existingItem && existingItem.image_path)) {
         showToast('أضف صورة أو نصاً إعلانياً على الأقل', true);
         return;
       }
@@ -493,47 +672,65 @@
       btn.textContent = 'جاري الرفع والحفظ...';
 
       try {
-        const id = `pub_${Date.now()}`;
-        let imagePath = '';
+        const isEditing = !!editingPostId;
+        const id = isEditing ? editingPostId : `pub_${Date.now()}`;
+        let imagePath = existingItem ? (existingItem.image_path || '') : '';
         if (file) {
           const imgB64 = await fileToResizedBase64(file);
-          imagePath = `publish_assets/${id}.jpg`;
+          imagePath = `publish_assets/pub_${Date.now()}.jpg`;
           await ghPutFile(token, `docs/${imagePath}`, imgB64, `Add scheduled post image ${id}`);
         }
 
         const { list, sha } = await ghGetQueue(token);
-        const newItem = {
-          id,
-          title,
-          image_path: imagePath,
-          ad_copy: adCopy,
-          platforms,
-          scheduled_at: scheduledAt,
-          status: 'pending',
-          created_at: yemenDateStr(0),
-        };
-        const updated = [newItem, ...list];
+        let updated;
+        if (isEditing) {
+          const idx = list.findIndex(x => x.id === editingPostId);
+          if (idx === -1) throw new Error('Post not found');
+          if (list[idx].status === 'sent') {
+            showToast('تم إرسال هذا المنشور بالفعل ولا يمكن تعديله', true);
+            cancelEdit();
+            return;
+          }
+          updated = list.map(x => x.id === editingPostId ? {
+            ...x,
+            title,
+            image_path: imagePath,
+            ad_copy: adCopy,
+            platforms,
+            scheduled_at: scheduledAt,
+          } : x);
+        } else {
+          const newItem = {
+            id,
+            title,
+            image_path: imagePath,
+            ad_copy: adCopy,
+            platforms,
+            scheduled_at: scheduledAt,
+            status: 'pending',
+            created_at: yemenDateStr(0),
+          };
+          updated = [newItem, ...list];
+        }
+
         await ghPutFile(
           token,
           'docs/publish_queue.json',
           toBase64Utf8(JSON.stringify(updated, null, 2)),
-          `Schedule post ${id}`,
+          isEditing ? `Edit scheduled post ${id}` : `Schedule post ${id}`,
           sha
         );
 
         queueItems = updated;
-        document.getElementById('fTitle').value = '';
-        document.getElementById('fCopy').value = '';
-        document.getElementById('fFile').value = '';
-        previewSelectedImage({ files: [] });
+        cancelEdit();
         render();
-        showToast('تم حفظ وجدولة المنشور بنجاح ✅');
+        showToast(isEditing ? 'تم حفظ تعديلات المنشور بنجاح ✅' : 'تم حفظ وجدولة المنشور بنجاح ✅');
       } catch (err) {
         console.error(err);
         showToast('فشل الحفظ: تأكد من صلاحية GitHub Token', true);
       } finally {
         btn.disabled = false;
-        btn.textContent = '🚀 حفظ وجدولة المنشور';
+        btn.textContent = editingPostId ? '💾 حفظ التعديلات' : '🚀 حفظ وجدولة المنشور';
       }
     }
 
@@ -614,6 +811,8 @@
             <div class="card-footer">
               <button class="btn btn-primary" onclick="copyText(queueItems.find(x=>x.id==='${esc(it.id)}').ad_copy)">📋 نسخ النص</button>
               ${it.image_path ? `<a class="btn btn-ghost" href="${esc(it.image_path)}" download="${esc(it.id)}.jpg">⬇️ الصورة</a>` : ''}
+              ${!isSent ? `<button class="btn btn-ghost" onclick="editPost('${esc(it.id)}')">✏️ تعديل</button>` : ''}
+              <button class="btn btn-ghost" onclick="openRepublishModal('${esc(it.id)}')">🔁 إعادة نشر</button>
               <button class="btn btn-danger" style="flex:0 0 auto;" onclick="deletePost('${esc(it.id)}')">🗑️</button>
             </div>
           </div>
