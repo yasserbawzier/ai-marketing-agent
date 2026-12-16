@@ -56,11 +56,33 @@
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
     .field { display: flex; flex-direction: column; gap: 6px; }
     .field label { font-size: 13px; font-weight: 700; color: #cbd5e1; }
-    .field input, .field textarea {
+    .field input, .field textarea, .field select {
       background: rgba(0,0,0,0.32); border: 1px solid var(--border); color: #fff;
       padding: 10px 12px; border-radius: 12px; font-family: inherit; font-size: 14px;
+      color-scheme: dark;
     }
+    .field select option { background: #062038; color: #fff; }
     .field textarea { min-height: 110px; resize: vertical; line-height: 1.6; }
+    .sched-box {
+      background: rgba(0,0,0,0.22); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .sched-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .quick-chip {
+      background: rgba(255,255,255,0.07); color: #cbd5e1; border: 1px solid var(--border);
+      padding: 5px 11px; border-radius: 999px; font-family: inherit; font-size: 12px;
+      font-weight: 700; cursor: pointer; transition: 0.15s;
+    }
+    .quick-chip:hover { background: rgba(255,255,255,0.16); color: #fff; }
+    .quick-chip.active { background: var(--green); color: #fff; border-color: var(--green); }
+    .time-selects { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .time-selects select { padding: 8px 10px; font-size: 13px; font-weight: 700; }
+    .sched-summary { font-size: 12px; color: var(--glow); font-weight: 700; }
+    .img-preview {
+      display: none; margin-top: 8px; max-height: 140px; border-radius: 12px;
+      border: 1px solid var(--border); object-fit: contain; background: #020c18;
+    }
     .platforms { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 4px; }
     .plat-chip {
       display: inline-flex; align-items: center; gap: 6px;
@@ -129,11 +151,43 @@
         </div>
         <div class="field">
           <label>موعد الإرسال على تيليجرام (بتوقيت اليمن)</label>
-          <input id="fDate" type="datetime-local" />
+          <div class="sched-box">
+            <div class="sched-row">
+              <div class="quick-chips" id="dateChips">
+                <button type="button" class="quick-chip" onclick="pickQuickDay(0, this)">اليوم</button>
+                <button type="button" class="quick-chip" onclick="pickQuickDay(1, this)">غداً</button>
+                <button type="button" class="quick-chip" onclick="pickQuickDay(2, this)">بعد غد</button>
+              </div>
+              <input id="fDateOnly" type="date" onchange="onManualDateChange()" style="flex:1; min-width:145px;" />
+            </div>
+            <div class="sched-row">
+              <div class="quick-chips" id="timeChips">
+                <button type="button" class="quick-chip" onclick="pickRelativeMinutes(30, this)">بعد نص ساعة</button>
+                <button type="button" class="quick-chip" onclick="pickRelativeMinutes(60, this)">بعد ساعة</button>
+                <button type="button" class="quick-chip" onclick="pickQuickTime(9, 0, 'AM', this)">9:00 ص</button>
+                <button type="button" class="quick-chip" onclick="pickQuickTime(2, 30, 'PM', this)">2:30 م</button>
+                <button type="button" class="quick-chip" onclick="pickQuickTime(5, 0, 'PM', this)">5:00 م</button>
+                <button type="button" class="quick-chip" onclick="pickQuickTime(8, 0, 'PM', this)">8:00 م</button>
+                <button type="button" class="quick-chip" onclick="pickQuickTime(10, 0, 'PM', this)">10:00 م</button>
+              </div>
+            </div>
+            <div class="time-selects">
+              <span style="font-size:12px; color:var(--muted);">الساعة:</span>
+              <select id="fHour" onchange="updateSchedSummary()"></select>
+              <span>:</span>
+              <select id="fMinute" onchange="updateSchedSummary()"></select>
+              <select id="fAmPm" onchange="updateSchedSummary()">
+                <option value="AM">صباحاً (ص)</option>
+                <option value="PM">مساءً (م)</option>
+              </select>
+            </div>
+            <div class="sched-summary" id="schedSummary"></div>
+          </div>
         </div>
         <div class="field">
           <label>اختيار الصورة الجاهزة</label>
-          <input id="fFile" type="file" accept="image/*" />
+          <input id="fFile" type="file" accept="image/*" onchange="previewSelectedImage(this)" />
+          <img id="fPreview" class="img-preview" alt="معاينة الصورة" />
         </div>
       </div>
 
@@ -182,9 +236,126 @@
       return new Date(yeMs).toISOString().slice(0, 10);
     }
 
+    function initTimeSelects() {
+      const hSel = document.getElementById('fHour');
+      const mSel = document.getElementById('fMinute');
+      hSel.innerHTML = '';
+      for (let h = 1; h <= 12; h++) {
+        const opt = document.createElement('option');
+        opt.value = String(h);
+        opt.textContent = String(h).padStart(2, '0');
+        hSel.appendChild(opt);
+      }
+      mSel.innerHTML = '';
+      for (let m = 0; m < 60; m += 5) {
+        const opt = document.createElement('option');
+        opt.value = String(m).padStart(2, '0');
+        opt.textContent = String(m).padStart(2, '0');
+        mSel.appendChild(opt);
+      }
+    }
+
+    function setTimeControlsFrom24h(h24, min) {
+      const ampm = h24 >= 12 ? 'PM' : 'AM';
+      let h12 = h24 % 12;
+      if (h12 === 0) h12 = 12;
+      const roundedMin = Math.round(min / 5) * 5;
+      const finalMin = roundedMin >= 60 ? 55 : roundedMin;
+      document.getElementById('fHour').value = String(h12);
+      document.getElementById('fMinute').value = String(finalMin).padStart(2, '0');
+      document.getElementById('fAmPm').value = ampm;
+      updateSchedSummary();
+    }
+
+    function pickQuickDay(offsetDays, btn) {
+      document.getElementById('fDateOnly').value = yemenDateStr(offsetDays);
+      document.querySelectorAll('#dateChips .quick-chip').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      updateSchedSummary();
+    }
+
+    function onManualDateChange() {
+      const val = document.getElementById('fDateOnly').value;
+      const chips = document.querySelectorAll('#dateChips .quick-chip');
+      chips.forEach((b, idx) => b.classList.toggle('active', val === yemenDateStr(idx)));
+      updateSchedSummary();
+    }
+
+    function pickQuickTime(h12, min, ampm, btn) {
+      document.getElementById('fHour').value = String(h12);
+      document.getElementById('fMinute').value = String(min).padStart(2, '0');
+      document.getElementById('fAmPm').value = ampm;
+      document.querySelectorAll('#timeChips .quick-chip').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      updateSchedSummary();
+    }
+
+    function pickRelativeMinutes(mins, btn) {
+      const target = new Date(Date.now() + 3 * 3600 * 1000 + mins * 60 * 1000);
+      const iso = target.toISOString();
+      const datePart = iso.slice(0, 10);
+      const h24 = parseInt(iso.slice(11, 13), 10);
+      const min = parseInt(iso.slice(14, 16), 10);
+      document.getElementById('fDateOnly').value = datePart;
+      onManualDateChange();
+      setTimeControlsFrom24h(h24, min);
+      document.querySelectorAll('#timeChips .quick-chip').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    function getScheduledAtValue() {
+      const datePart = document.getElementById('fDateOnly').value;
+      if (!datePart) return '';
+      const h12 = parseInt(document.getElementById('fHour').value || '12', 10);
+      const min = document.getElementById('fMinute').value || '00';
+      const ampm = document.getElementById('fAmPm').value || 'PM';
+      let h24 = h12 % 12;
+      if (ampm === 'PM') h24 += 12;
+      return `${datePart}T${String(h24).padStart(2, '0')}:${min}`;
+    }
+
+    function updateSchedSummary() {
+      const datePart = document.getElementById('fDateOnly').value;
+      const h12 = document.getElementById('fHour').value || '12';
+      const min = document.getElementById('fMinute').value || '00';
+      const ampm = document.getElementById('fAmPm').value === 'AM' ? 'صباحاً' : 'مساءً';
+      let dayLabel = datePart;
+      if (datePart === yemenDateStr(0)) dayLabel = `اليوم (${datePart})`;
+      else if (datePart === yemenDateStr(1)) dayLabel = `غداً (${datePart})`;
+      else if (datePart === yemenDateStr(2)) dayLabel = `بعد غد (${datePart})`;
+      document.getElementById('schedSummary').textContent =
+        datePart ? `الموعد المختار: ${dayLabel} — الساعة ${h12.padStart(2, '0')}:${min} ${ampm}` : 'اختر التاريخ';
+    }
+
     function setDefaultDateTime() {
-      const nowYe = new Date(Date.now() + 3 * 3600 * 1000 + 3600 * 1000);
-      document.getElementById('fDate').value = nowYe.toISOString().slice(0, 16);
+      initTimeSelects();
+      const defaultYe = new Date(Date.now() + 3 * 3600 * 1000 + 3600 * 1000);
+      const iso = defaultYe.toISOString();
+      document.getElementById('fDateOnly').value = iso.slice(0, 10);
+      onManualDateChange();
+      setTimeControlsFrom24h(parseInt(iso.slice(11, 13), 10), parseInt(iso.slice(14, 16), 10));
+    }
+
+    function previewSelectedImage(input) {
+      const prev = document.getElementById('fPreview');
+      const file = input.files && input.files[0];
+      if (!file) {
+        prev.style.display = 'none';
+        prev.src = '';
+        return;
+      }
+      prev.src = URL.createObjectURL(file);
+      prev.style.display = 'block';
+    }
+
+    function formatDisplayTime(schedAt) {
+      if (!schedAt || !schedAt.includes('T')) return schedAt || '';
+      const [d, t] = schedAt.split('T');
+      const [hh, mm] = t.split(':').map(Number);
+      if (Number.isNaN(hh)) return schedAt.replace('T', ' ');
+      const suffix = hh >= 12 ? 'م' : 'ص';
+      const h12 = hh % 12 === 0 ? 12 : hh % 12;
+      return `${d} • ${String(h12).padStart(2, '0')}:${String(mm || 0).padStart(2, '0')} ${suffix}`;
     }
 
     function updateTokenBtn() {
@@ -304,7 +475,7 @@
 
       const file = document.getElementById('fFile').files[0];
       const title = document.getElementById('fTitle').value.trim() || 'منشور أمان الديون';
-      const scheduledAt = document.getElementById('fDate').value;
+      const scheduledAt = getScheduledAtValue();
       const adCopy = document.getElementById('fCopy').value.trim();
       const platforms = [...document.querySelectorAll('.platforms input:checked')].map(c => c.value);
 
@@ -354,6 +525,7 @@
         document.getElementById('fTitle').value = '';
         document.getElementById('fCopy').value = '';
         document.getElementById('fFile').value = '';
+        previewSelectedImage({ files: [] });
         render();
         showToast('تم حفظ وجدولة المنشور بنجاح ✅');
       } catch (err) {
@@ -434,7 +606,7 @@
           </div>
           <div class="card-body">
             <div class="meta-row">
-              <span>⏰ ${esc((it.scheduled_at || '').replace('T', ' '))}</span>
+              <span>⏰ ${esc(formatDisplayTime(it.scheduled_at))}</span>
               <span>${esc((it.platforms || []).join(' • '))}</span>
             </div>
             <div class="card-title">${esc(it.title)}</div>
