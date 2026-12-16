@@ -199,7 +199,7 @@
         <div class="field">
           <label>اختيار الصورة الجاهزة</label>
           <input id="fFile" type="file" accept="image/*" onchange="previewSelectedImage(this)" />
-          <img id="fPreview" class="img-preview" alt="معاينة الصورة" />
+          <img id="fPreview" class="img-preview" alt="معاينة الصورة" onerror="if(this.dataset.raw && !this.dataset.tried){this.dataset.tried=1;this.src=this.dataset.raw;}" />
         </div>
       </div>
 
@@ -536,7 +536,10 @@
       document.getElementById('fFile').value = '';
 
       const prev = document.getElementById('fPreview');
+      delete prev.dataset.tried;
+      delete prev.dataset.raw;
       if (item.image_path) {
+        prev.dataset.raw = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main/docs/${item.image_path}`;
         prev.src = item.image_path;
         prev.style.display = 'block';
       } else {
@@ -796,7 +799,7 @@
         card.className = 'card';
         card.innerHTML = `
           <div class="card-img-wrap">
-            ${it.image_path ? `<img src="${esc(it.image_path)}" alt="">` : ''}
+            ${it.image_path ? `<img src="${esc(it.image_path)}" data-raw="https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main/docs/${esc(it.image_path)}" onerror="if(this.dataset.tried)return;this.dataset.tried=1;this.src=this.dataset.raw;" alt="">` : ''}
             <div class="status-badge ${isSent ? 'status-sent' : 'status-wait'}">
               ${isSent ? '✅ تم الإرسال' : '⏳ مجدول'}
             </div>
