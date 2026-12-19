@@ -9,8 +9,9 @@
       "حالة واتساب"
     ],
     "scheduled_at": "2026-12-19T14:30",
-    "status": "pending",
-    "created_at": "2026-12-16"
+    "status": "sent",
+    "created_at": "2026-12-16",
+    "sent_at": "2026-12-19 18:23"
   },
   {
     "id": "pub_1797418324120",
