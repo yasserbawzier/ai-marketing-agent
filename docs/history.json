@@ -1,5 +1,37 @@
 [
   {
+    "id": "vid_1797769335_2",
+    "date": "2026-12-20 12:22 UTC",
+    "type": "video",
+    "ad_angle": "إعلان عام للتطبيق",
+    "feature_name": "تقرير الديون الشامل والجرد الفوري بضغطة زر",
+    "style_name": "شرح استخدام تطبيق وموشن جرافيك واجهات",
+    "title": "أمان الديون: ريّح بالك واجرد ديونك بضغطة زر",
+    "image_url": "generated/vid_1797769335_2/thumbnail.jpg",
+    "inspiration_local": "generated/vid_1797769335_2/thumbnail.jpg",
+    "source_url": "https://www.youtube.com/watch?v=iWxvehyI-s4",
+    "screen_suggestion": "assets/screens/customers.png",
+    "prompt": "Create a 15-second high-end 3D SaaS app motion graphics video in the visual style of the reference video 'Reminders App Explainer'. COLOR PALETTE: Deep Navy (#062038), Emerald Mint (#00A884), Bright Cyan (#2EE6B8), and clean white card backgrounds. STRICT RULES: ABSOLUTELY NO HUMANS, NO FACES, NO HANDS, NO ANIMALS, NO LIVING BEINGS. NO BACKGROUND MUSIC/MELODIES AT ALL (SFX and Voiceover ONLY). \n\nAUDIO TRACKS:\n- Voiceover Voice: Charon (Arabic, clear professional voice with a warm light Hadhrami touch).\n- Sound Effects (SFX ONLY): Crisp UI click, digital swoosh, paper crumple, receipt printer chime, WhatsApp subtle ping.\n\nSCENE BREAKDOWN:\n- Scene 1 (0:00 - 0:03): Smooth dynamic 3D camera pan around a floating, sleek metallic smartphone frame displaying 'assets/screens/customers.png'. A paper ledger page crumbles away with a digital glass shatter SFX, replaced by clean floating UI cards. VO (Charon): 'تعبت من مشاكل الدفتر الورقي والآلة الحاسبة والأخطاء الحسابية؟'\n- Scene 2 (0:03 - 0:07): Split-screen composition matching the reference video layout. On the right, the phone interface highlights color-coded balances (Red for debit, Blue for credit, Green for paid). On the left, floating 3D icons pop out in sequence with UI pop SFX. VO (Charon): 'مع تطبيق أمان الديون، اجرد حسابات متجرك واعرف إجمالي ديونك بدقة 100% وبضغطة زر!'\n- Scene 3 (0:07 - 0:11): Camera angles into an isometric dynamic view. An automated PDF statement & quick invoice card glides out seamlessly toward a 3D WhatsApp logo, generating instant total calculations in YR (ر.ي). Digital swoosh & message sent SFX. VO (Charon): 'تقارير شاملة وكشوفات حساب جاهزة للإرسال عبر الواتساب وللطباعة فوراً وبدون إنترنت.'\n- Scene 4 (0:11 - 0:15): Studio closing frame on #062038 background. The metallic 3D Shield logo (with inner notebook, pen, and currency) shines at the center. Bold modern typography animates: 'جرّبه مجاناً لمدة 30 يوماً'. Displaying website 'debtaman.com' and contact '736664065'. Crisp chime SFX. VO (Charon): 'احمِ تجارتك وريّح بالك! جرّبه مجاناً لمدة 30 يوماً — حمّله الآن عبر debtaman.com أو اتصل بنا 736664065.'",
+    "ad_copy": "ودّع الدفتر الورقي وأخطاء الآلة الحاسبة وأدِر ديون متجرك باحترافية وتنظيم متكامل! 📊✨\nتطبيق أمان الديون يمنحك جرافاً فورياً وكشوفات حساب دقيقة لعملائك وإشعارات مباشرة عبر الواتساب.\nجرّبه مجاناً لمدة 30 يوماً — حمّله الآن عبر موقعنا: debtaman.com | للتواصل: 736664065\n\n🌐 الموقع الإلكتروني:\ndebtaman.com\n\n⬇️ التحميل المباشر:\nhttps://github.com/yasserbawzier/debt-aman-releases/releases/latest/download/debtaman.apk\n\n▶️ قناة يوتيوب:\nhttps://www.youtube.com/@%D8%A3%D9%85%D8%A7%D9%86_%D8%A7%D9%84%D8%AF%D9%8A%D9%88%D9%86\n\n📘 صفحة فيسبوك:\nhttps://www.facebook.com/share/19tUVQa2LW/\n\n📸 حساب إنستغرام:\nhttps://www.instagram.com/debt.aman?evlk=YmZhejZ1bWpqdGFr\n\n💬 الدعم الفني (واتساب):\nhttps://wa.me/967736664065\n736664065",
+    "generated": {}
+  },
+  {
+    "id": "vid_1797769267_1",
+    "date": "2026-12-20 12:21 UTC",
+    "type": "video",
+    "ad_angle": "إعلان ميزة محددة",
+    "feature_name": "كشف حساب PDF رسمي بباركود وإرساله بالواتساب",
+    "style_name": "فيديو شارح موشن جرافيك لتطبيق",
+    "title": "أرسل كشف حساب PDF رسمي عبر الواتساب فوراً",
+    "image_url": "",
+    "inspiration_local": "",
+    "source_url": "https://www.youtube.com/watch?v=mXVnR5mcpqA",
+    "screen_suggestion": "assets/screens/statement_pdf.png",
+    "prompt": "Professional 3D motion graphics promo video for 'Debt Aman' app, strictly NO humans, NO faces, NO hands, NO living beings. Clean corporate fintech design, modern UI mockups, 3D smartphone floating on Deep Navy Blue #062038 background with Emerald Green #00A884 accents. Scene 1: A sleek 3D smartphone slides in, displaying a clean PDF account statement with a QR code and store logo, accompanied by a digital swoosh SFX. Voiceover (Charon voice, polite Yemeni-حضرمي accent): 'تعبت من مشاكل دفاتر الديون؟ مع أمان الديون، صدر كشف حساب PDF رسمي ومرتب بشعار متجرك وأرسله للعميل على الواتساب بضغطة زر واحدة.' Scene 2: 3D WhatsApp icon pops up next to a digital invoice card with a subtle chime SFX. Voiceover: 'انهِ الخلافات فوراً وثق حساباتك بدقة.' Scene 3: Metallic 3D shield logo with a pen and coin appears alongside text showing 'جرّبه مجاناً لمدة 30 يوماً — حمّله الآن عبر موقعنا: debtaman.com' with a satisfying click SFX. No music, only professional sound effects (SFX).",
+    "ad_copy": "ودع الأخطاء وحل خلافات الحسابات بثقة! صدّر كشف حساب PDF رسمي بباركود وأرسله للعميل على الواتساب بضغطة زر مع تطبيق أمان الديون.\nجرّبه مجاناً لمدة 30 يوماً وحمّله الآن عبر موقعنا:\ndebtaman.com\n\n🌐 الموقع الإلكتروني:\ndebtaman.com\n\n⬇️ التحميل المباشر:\nhttps://github.com/yasserbawzier/debt-aman-releases/releases/latest/download/debtaman.apk\n\n▶️ قناة يوتيوب:\nhttps://www.youtube.com/@%D8%A3%D9%85%D8%A7%D9%86_%D8%A7%D9%84%D8%AF%D9%8A%D9%88%D9%86\n\n📘 صفحة فيسبوك:\nhttps://www.facebook.com/share/19tUVQa2LW/\n\n📸 حساب إنستغرام:\nhttps://www.instagram.com/debt.aman?evlk=YmZhejZ1bWpqdGFr\n\n💬 الدعم الفني (واتساب):\nhttps://wa.me/967736664065\n736664065",
+    "generated": {}
+  },
+  {
     "id": "vid_1797596899_2",
     "date": "2026-12-18 12:28 UTC",
     "type": "video",
