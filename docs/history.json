@@ -1,5 +1,37 @@
 [
   {
+    "id": "vid_1798288962_2",
+    "date": "2026-12-26 12:42 UTC",
+    "type": "video",
+    "ad_angle": "إعلان عام للتطبيق",
+    "feature_name": "سند القبض المالي المعتمد وتحديث الرصيد فوراً",
+    "style_name": "موشن جرافيك 3D لواجهات التطبيق",
+    "title": "أمان الديون: وداعاً لدفتر الديون التقليدي",
+    "image_url": "generated/vid_1798288962_2/thumbnail.jpg",
+    "inspiration_local": "generated/vid_1798288962_2/thumbnail.jpg",
+    "source_url": "https://www.youtube.com/watch?v=fIlpdTNLxtY",
+    "screen_suggestion": "assets/screens/receipt_details.png",
+    "prompt": "3D Motion Graphics Promo. Scene 1: Floating metallic shield logo (#062038) on clean white background, fast zoom. SFX: Tech swoosh. Voiceover: 'دفتر الديون صار رقمي وبضغطة زر!'. Scene 2: 3D Smartphone rotating, displaying receipt_details.png UI in #062038 and #00A884. SFX: Click/UI interaction. Voiceover: 'سجل دفعتك، أصدر سند قبض رسمي، وأرسله للعميل فوراً عبر الواتساب'. Scene 3: Floating UI cards showing green balance updates. SFX: Notification chime. Voiceover: 'بدون أخطاء، وبكل دقة. جربه مجاناً لمدة 30 يوماً!'. Final Scene: App logo and text 'debtaman.com'. SFX: Digital success pulse. Voiceover: 'حمل التطبيق الآن عبر موقعنا debtaman.com'. Constraints: No humans, no faces, no hands, no animals, no music. Professional Fintech aesthetic.",
+    "ad_copy": "تخلص من زحمة الدفتر الورقي وأخطاء الحساب! 📉\nمع تطبيق أمان الديون، أصدر فواتيرك وسندات قبضك وأرسلها لعملائك فوراً عبر الواتساب بكل احترافية.\nحمّله الآن وجربه مجاناً لمدة 30 يوماً: debtaman.com\n\n🌐 الموقع الإلكتروني:\ndebtaman.com\n\n⬇️ التحميل المباشر:\nhttps://github.com/yasserbawzier/debt-aman-releases/releases/latest/download/debtaman.apk\n\n▶️ قناة يوتيوب:\nhttps://www.youtube.com/@%D8%A3%D9%85%D8%A7%D9%86_%D8%A7%D9%84%D8%AF%D9%8A%D9%88%D9%86\n\n📘 صفحة فيسبوك:\nhttps://www.facebook.com/share/19tUVQa2LW/\n\n📸 حساب إنستغرام:\nhttps://www.instagram.com/debt.aman?evlk=YmZhejZ1bWpqdGFr\n\n💬 الدعم الفني (واتساب):\nhttps://wa.me/967736664065\n736664065",
+    "generated": {}
+  },
+  {
+    "id": "vid_1798288947_1",
+    "date": "2026-12-26 12:42 UTC",
+    "type": "video",
+    "ad_angle": "إعلان ميزة محددة",
+    "feature_name": "تصنيف العملاء الذكي بـ 3 ألوان واضحة",
+    "style_name": "استعراض موشن جرافيك لواجهات تطبيقات الجوال",
+    "title": "اعرف حالة كل عميل بنظرة واحدة",
+    "image_url": "generated/vid_1798288947_1/thumbnail.jpg",
+    "inspiration_local": "generated/vid_1798288947_1/thumbnail.jpg",
+    "source_url": "https://www.youtube.com/watch?v=I1n3tuzUmXY",
+    "screen_suggestion": "assets/screens/customers.png",
+    "prompt": "موشن جرافيك 3D احترافي بدون أي أشخاص أو أيدٍ، بقالب تقني فخم بألوان Deep Navy Blue #062038 و #00A884، مقسّم كالتالي: المشهد الأول (0-3 ثوانٍ): ظهور درع معدني ثلاثي الأبعاد لشعار أمان الديون مع بطاقات واجهة التطبيق العائمة، مؤثر صوتي SFX (Whoosh)، التعليق الصوتي بصوت Charon: 'ودع لخبطة الدفتر الورقي واعرف حسابات زباينك بنظرة واحدة'. المشهد الثاني (3-7 ثوانٍ): دوران سلس لثلاثة هواتف ذكية تعرض شاشة العملاء assets/screens/customers.png بتصنيف مرئي فوري للألوان: أحمر (عليه فلوس)، أزرق (له فلوس)، أخضر (مسدّد)، مؤثر صوتي SFX (UI Click/Digital Ping)، التعليق الصوتي: 'تصنيف ذكي وثلاثة ألوان توضح لك من عليه فلوس ومن مسدّد بكل دقة'. المشهد الثالث (7-10 ثوانٍ): ظهور بطاقة CTA معدنية فاخرة مع أيقونة واتساب وشعار الدرع، مع النص البارز: 'جرّبه مجاناً لمدة 30 يوماً — حمّله الآن عبر موقعنا: debtaman.com', مؤثر صوتي SFX (Success Chime)، التعليق الصوتي: 'جرّبه مجاناً لمدة ثلاثين يوماً وحمّله الآن عبر موقعنا debtaman.com'. (صمّم الفيديو بدون موسيقى نهائياً وبدون أي كائنات حية).",
+    "ad_copy": "ودع لخبطة الدفتر الورقي واعرف حسابات زباينك بنظرة واحدة بفضل التصنيف الذكي بالألوان! 🔴 عليه فلوس 🔵 له فلوس 🟢 مسدّد بالكامل. جرّبه مجاناً لمدة 30 يوماً وحمّله الآن عبر موقعنا: debtaman.com\n\n🌐 الموقع الإلكتروني:\ndebtaman.com\n\n⬇️ التحميل المباشر:\nhttps://github.com/yasserbawzier/debt-aman-releases/releases/latest/download/debtaman.apk\n\n▶️ قناة يوتيوب:\nhttps://www.youtube.com/@%D8%A3%D9%85%D8%A7%D9%86_%D8%A7%D9%84%D8%AF%D9%8A%D9%88%D9%86\n\n📘 صفحة فيسبوك:\nhttps://www.facebook.com/share/19tUVQa2LW/\n\n📸 حساب إنستغرام:\nhttps://www.instagram.com/debt.aman?evlk=YmZhejZ1bWpqdGFr\n\n💬 الدعم الفني (واتساب):\nhttps://wa.me/967736664065\n736664065",
+    "generated": {}
+  },
+  {
     "id": "vid_1798204518_2",
     "date": "2026-12-25 13:15 UTC",
     "type": "video",
